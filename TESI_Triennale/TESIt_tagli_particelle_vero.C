@@ -15,11 +15,18 @@ using namespace std;
 void TESIt_tagli_particelle_vero(){
     //
     //
-    TFile* analisi= new TFile("AnalysisResults_280234.root", "READ");
+    //TFile* analisi= new TFile("AnalysisResults_280234.root", "READ");
     //
-    TTree* tree= (TTree*) analisi->Get("PWGLF_StrVsMult/fTreeCascade");
+   // TTree* tree= (TTree*) analisi->Get("PWGLF_StrVsMult/fTreeCascade");
     //
     TCanvas* c1= new TCanvas("c1", "MASSA senza tagli", 1000, 800);
+    //
+     TChain* tree= new TChain("PWGLF_StrVsMult/fTreeCascade");
+    tree->Add("AnalysisResults_280234.root");
+    tree->Add("AnalysisResults_280235_1.root");
+    tree->Add("AnalysisResults_280235_2.root");
+    tree->Add("AnalysisResults_280235_3.root");
+    tree->Add("AnalysisResults_280235_4.root");
     //
     c1->Divide(1, 2);
     //di seguito i nomi delle variabili a cui saranno associati gli address dei TTree
@@ -491,5 +498,19 @@ TGraphErrors* spettro_Pt_err2= new TGraphErrors(size, Pt_x.data(), Pt_y.data(), 
 c22->cd();
 spettro_Pt_err2->Draw("AP.");
 spettro_Pt_err2->SetMarkerStyle(21);
+
+//salviamo tutto
+ TFile* output= new TFile("grafici_parametri.root", "UPDATE");
+    c1->Write("csi masse particelle", TObject::kOverwrite); //1 sta per Overwrite
+    c2->Write("momento trasverso particelle", TObject::kOverwrite);
+    c11->Write("mi vs Pt foglio 1", TObject::kOverwrite);
+    c12->Write("mi vs Pt foglio 2", TObject::kOverwrite);
+    c13->Write("mi vs Pt foglio 3", TObject::kOverwrite);
+     c21->Write("spettro in Pt", TObject::kOverwrite);
+      c22->Write("spettro in Pt (no covariance)",TObject::kOverwrite);
+    output->Close();
+
+
+
 
 }

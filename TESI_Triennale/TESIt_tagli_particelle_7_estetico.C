@@ -386,10 +386,10 @@ void TESIt_tagli_particelle_7_estetico(){
     h_V0Radius_segnale->DrawNormalized("SAME");//verde segnale
     //
     TFile* output= new TFile("grafici_parametri.root", "UPDATE");
-    c1->Write("csi foglio 1");
-    c2->Write("csi foglio 2");
-    c3->Write("csi foglio 3");
-    c4->Write("csi foglio 4");
+    c1->Write("csi foglio 1", TObject::kOverwrite);
+    c2->Write("csi foglio 2", TObject::kOverwrite);
+    c3->Write("csi foglio 3", TObject::kOverwrite);
+    c4->Write("csi foglio 4",TObject::kOverwrite);
     output->Close();
 
 
