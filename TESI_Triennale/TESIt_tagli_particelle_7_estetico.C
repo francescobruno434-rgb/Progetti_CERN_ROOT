@@ -32,9 +32,16 @@ void TESIt_tagli_particelle_7_estetico(){
     //
     TFile* analisi= new TFile("AnalysisResults_280234.root", "READ");
     //
-    TTree* tree= (TTree*) analisi->Get("PWGLF_StrVsMult/fTreeCascade");
+    //TTree* tree= (TTree*) analisi->Get("PWGLF_StrVsMult/fTreeCascade");
     //
     TCanvas* c1= new TCanvas("c1", "MASSA senza tagli", 1000, 800);
+    //
+    TChain* tree= new TChain("PWGLF_StrVsMult/fTreeCascade");
+    tree->Add("AnalysisResults_280234.root");
+    tree->Add("AnalysisResults_280235_1.root");
+    tree->Add("AnalysisResults_280235_2.root");
+    tree->Add("AnalysisResults_280235_3.root");
+    tree->Add("AnalysisResults_280235_4.root");
     //
     c1->Divide(1, 2);
     //di seguito i nomi delle variabili a cui saranno associati gli address dei TTree
