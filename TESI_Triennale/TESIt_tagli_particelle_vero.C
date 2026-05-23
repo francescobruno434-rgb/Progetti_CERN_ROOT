@@ -519,5 +519,7 @@ void TESIt_tagli_particelle_vero(){
         funz_Pt4->Write("funzione_fit_Pt4", TObject::kOverwrite );
         funz_Pt5->Write("funzione_fit_Pt5", TObject::kOverwrite );
         funz_Pt6->Write("funzione_fit_Pt6", TObject::kOverwrite );
+        spettro_Pt->Write("spettro_Pt_TGraphErrors_covarianza",TObject::kOverwrite );
+        spettro_Pt_err2->Write("spettro_Pt_TGraphErrors_no_covarianza",TObject::kOverwrite );
         output->Close();
 }
