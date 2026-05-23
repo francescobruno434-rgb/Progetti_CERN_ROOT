@@ -10,11 +10,17 @@ void prova(){
 
         TFile* analisi= new TFile("AnalysisResults_280234.root", "READ");
     //
-    TTree* tree= (TTree*) analisi->Get("PWGLF_StrVsMult/fTreeCascade");
+    //TTree* tree= (TTree*) analisi->Get("PWGLF_StrVsMult/fTreeCascade");
     //
-    TCanvas* c1= new TCanvas("c1", "MASSA senza tagli", 1000, 800);
+   // TCanvas* c1= new TCanvas("c1", "MASSA senza tagli", 1000, 800);
     //
-    c1->Divide(1, 2);
+    //c1->Divide(1, 2);
+    TChain* tree= new TChain("PWGLF_StrVsMult/fTreeCascade");
+    tree->Add("AnalysisResults_280234.root");
+    tree->Add("AnalysisResults_280235_1.root");
+    tree->Add("AnalysisResults_280235_2.root");
+    tree->Add("AnalysisResults_280235_3.root");
+    tree->Add("AnalysisResults_280235_4.root");
     //di seguito i nomi delle variabili a cui saranno associati gli address dei TTree
     float mass_csi=0;
     int charge=0;
@@ -67,7 +73,7 @@ void prova(){
 
     for(int i=0; i<len_tot; i++){
         tree->GetEntry(i);
-        if(DCACascDaughters<0.1){
+        if(DCACascDaughters<0.2){
             num_part_DCACascDaughter++;
         }
         if(DCABachToPrimVtx>0.1){
