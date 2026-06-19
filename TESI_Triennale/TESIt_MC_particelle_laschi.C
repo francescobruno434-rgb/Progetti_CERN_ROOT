@@ -1,0 +1,277 @@
+#include<iostream>
+#include "TCanvas.h"
+#include "TF1.h"
+#include "TFile.h"
+#include "TGraphErrors.h"
+#include<vector>
+#include "TH1F.h"
+#include "TH1D.h"
+#include "TH3D.h"
+
+using namespace std;
+
+
+
+void TESIt_MC_particelle_laschi(){
+
+    //###########################################PARTE 1: GENERATE MONTECARLO (GENMC)########################################################################
+
+    #pragma region //LETTURA FILE
+    //nell'istogramma 3D il Pt è l'asse x
+    TFile* input1= new TFile("AnalysisResultsMC_XeXe_ultimate.root", "READ");
+    TDirectory* dir= (TDirectory*)input1->Get("PWGLF_StrVsMult_MC");
+    TList* L1= (TList*)dir->Get("cList");
+    TH3D* genMC= (TH3D*)L1->FindObject("fHistGeneratedPtVsYVsCentralityXiMinus"); //ho l'istogramma 3D
+    genMC->SetDirectory(0);
+    
+    
+    #pragma endregion
+    //
+    #pragma region //ISTOGRAMMA PT GENERATED
+    TCanvas* c_hist_gen= new TCanvas("c_hist_gen", "Pt GENERATO MC", 801, 600);
+    //
+    TH1D* hist_Pt_gen= genMC->ProjectionX("istogramma dei Pt generati MC");
+    double dati_Pt1= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(0), hist_Pt_gen->FindBin(0.5));
+    double dati_Pt2= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(0.5), hist_Pt_gen->FindBin(1));
+    double dati_Pt3= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(1), hist_Pt_gen->FindBin(1.5));
+    double dati_Pt4= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(1.5), hist_Pt_gen->FindBin(2) );
+    double dati_Pt5= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(2), hist_Pt_gen->FindBin(2.5));
+    double dati_Pt6= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(2.5), hist_Pt_gen->FindBin(3));
+    double dati_Pt7= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(3), hist_Pt_gen->FindBin(3.5));
+    double dati_Pt8= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(3.5), hist_Pt_gen->FindBin(4));
+    double dati_Pt9= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(4), hist_Pt_gen->FindBin(4.5));
+    double dati_Pt10= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(4.5), hist_Pt_gen->FindBin(5));
+
+    TH1D* hist_Pt_genMC= new TH1D("hist_Pt_genMC", "Istogramma Pt generati", 10, 0, 5);
+    hist_Pt_genMC->SetBinContent(1, dati_Pt1 );
+    hist_Pt_genMC->SetBinContent(2, dati_Pt2 );
+    hist_Pt_genMC->SetBinContent(3, dati_Pt3 );
+    hist_Pt_genMC->SetBinContent(4, dati_Pt4 );
+    hist_Pt_genMC->SetBinContent(5, dati_Pt5 );
+    hist_Pt_genMC->SetBinContent(6, dati_Pt6 );
+    hist_Pt_genMC->SetBinContent(7, dati_Pt7 );
+    hist_Pt_genMC->SetBinContent(8, dati_Pt8 );
+    hist_Pt_genMC->SetBinContent(9, dati_Pt9 );
+    hist_Pt_genMC->SetBinContent(10, dati_Pt10 );
+    //
+    hist_Pt_genMC->Draw();
+    vector<double> dati_genMC={dati_Pt3, dati_Pt4, dati_Pt5, dati_Pt6};
+    #pragma endregion
+    //
+
+    //#############################################PARTE 2: RICOSTRUITE MONTECARLO (RECMC)#####################################################################
+    #pragma region //LETTURA FILE
+    TFile* analisi_dati= new TFile("AnalysisResultsMC_XeXe_ultimate.root ", "READ");
+    TTree* tree= (TTree*) analisi_dati->Get("PWGLF_StrVsMult_MC/fTreeCascade");
+
+    #pragma endregion
+    //
+    #pragma region  //DEFINIZIONE DELLE VARIABILI DEL TTREE
+    float mass_csi=0;
+    int charge=0;
+    tree->SetBranchAddress("fTreeCascVarMassAsXi", &mass_csi);
+    tree->SetBranchAddress("fTreeCascVarCharge", &charge);  
+    float DCACascDaughters=0;
+    tree->SetBranchAddress("fTreeCascVarDCACascDaughters", &DCACascDaughters);
+    float DCABachToPrimVtx=0;
+    tree->SetBranchAddress("fTreeCascVarDCABachToPrimVtx", &DCABachToPrimVtx);
+    float DCAV0Daughters=0;
+    tree->SetBranchAddress("fTreeCascVarDCAV0Daughters", &DCAV0Daughters );
+    float DCAV0ToPrimVtx=0;
+    tree->SetBranchAddress("fTreeCascVarDCAV0ToPrimVtx", &DCAV0ToPrimVtx);
+    float DCAPosToPrimVtx=0;
+    tree->SetBranchAddress("fTreeCascVarDCAPosToPrimVtx", &DCAPosToPrimVtx);
+    float DCANegToPrimVtx=0;
+    tree->SetBranchAddress("fTreeCascVarDCANegToPrimVtx", &DCANegToPrimVtx);
+    float CascCosToPointingAngle=0;
+    tree->SetBranchAddress("fTreeCascVarCascCosPointingAngle", &CascCosToPointingAngle);
+    float CascDCAtoPVxy=0;
+    tree->SetBranchAddress("fTreeCascVarCascDCAtoPVxy", &CascDCAtoPVxy);
+    float CascRadius=0;
+    tree->SetBranchAddress("fTreeCascVarCascRadius", &CascRadius);
+    float V0CosPointingAngle=0;
+    tree->SetBranchAddress("fTreeCascVarV0CosPointingAngle", &V0CosPointingAngle);
+    float V0Radius=0;
+    tree->SetBranchAddress("fTreeCascVarV0Radius", &V0Radius);
+    float CascVarPt=0;
+    tree->SetBranchAddress("fTreeCascVarPt", &CascVarPt);
+    int CascVarPID=0;
+    tree->SetBranchAddress("fTreeCascVarPID", &CascVarPID);
+    #pragma endregion 
+    //  
+      #pragma region  //DEFINIZIONE ISTOGRAMMI MASSA TOTALE E PT
+    TH1F* hmass_csi= new TH1F("mass_csi", "massa delle particelle #Csi^-", 200, 1.3, 1.35);
+    TH1F* hmass_anti_csi= new TH1F("mass_anti_csi", "massa delle anti particelle #Csi^+",200, 1.3, 1.35);
+    TH1F* Pt= new TH1F("Pt", "CascVarPt", 10, 0, 5); //NB: SOLO PER PARTICELLE (carica <0)
+    TH1F* hmass_Pt1= new TH1F("hmass_Pt1", "Pt1", 40,  1.3, 1.35 );
+    TH1F* hmass_Pt2= new TH1F("hmass_Pt2", "Pt2", 60,  1.3, 1.35 );
+    TH1F* hmass_Pt3= new TH1F("hmass_Pt3", "Pt3", 30,  1.3, 1.35 );
+    TH1F* hmass_Pt4= new TH1F("hmass_Pt4", "Pt4", 30,  1.3, 1.35 );
+    TH1F* hmass_Pt5= new TH1F("hmass_Pt5", "Pt5", 30,  1.3, 1.35 );
+    TH1F* hmass_Pt6= new TH1F("hmass_Pt6", "Pt6", 30,  1.3, 1.35 );
+    TH1F* hmass_Pt7= new TH1F("hmass_Pt7", "Pt7", 30,  1.315, 1.326 );
+    TH1F* hmass_Pt8= new TH1F("hmass_Pt8", "Pt8", 30,  1.316, 1.323 );
+    TH1F* hmass_Pt9= new TH1F("hmass_Pt9", "Pt9", 30,  1.322, 1.328 );
+    TH1F* hmass_Pt10= new TH1F("hmass_P10", "Pt10", 60,  1.319, 1.328 );
+    #pragma endregion
+    //
+     #pragma region //CICLO IF PER PRENDERE I DATI DAL TTREE (CON TAGLI!!)
+    //numero di entries
+    int len= tree->GetEntries();
+    for(int i=0; i<len; i++){
+        tree->GetEntry(i);
+        //&& CascCosToPointingAngle>0.98 && V0CosPointingAngle>0.99 && DCAV0Daughters<0.3 && DCABachToPrimVtx<5
+        if(charge<=0 &&   DCAV0Daughters<0.5 && DCAV0ToPrimVtx<2 && DCAPosToPrimVtx <3 && DCANegToPrimVtx <3 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <1 && CascRadius <20 && V0CosPointingAngle>0.995 &&  V0Radius <60 ){
+            hmass_csi->Fill(mass_csi);
+            Pt->Fill(CascVarPt);
+            int num_bin=Pt->FindBin(CascVarPt); //ottengo il numero del bin da mettere poi per lo spettro di massa invariante
+            //cout<<CascVarPt<< " "<<num_bin<<" "<<endl;
+            if(num_bin==1){
+                hmass_Pt1->Fill(mass_csi); //metti la massa
+            }
+             else if(num_bin==2){
+                hmass_Pt2->Fill(mass_csi); //metti la massa
+            }
+             else if(num_bin==3){
+                hmass_Pt3->Fill(mass_csi); //metti la massa
+            }
+             else if(num_bin==4){
+                hmass_Pt4->Fill(mass_csi); //metti la massa
+            }
+             else if(num_bin==5){
+                hmass_Pt5->Fill(mass_csi); //metti la massa
+            }
+            else if(num_bin==6){
+                hmass_Pt6->Fill(mass_csi); //metti la massa
+            }
+              else if(num_bin==7){
+                hmass_Pt7->Fill(mass_csi); //metti la massa
+            }
+             else if(num_bin==8){
+                hmass_Pt8->Fill(mass_csi); //metti la massa
+            }
+             else if(num_bin==9){
+                hmass_Pt9->Fill(mass_csi); //metti la massa
+            }
+            else if(num_bin==10){
+                hmass_Pt10->Fill(mass_csi); //metti la massa
+            }
+        }
+        if(charge>0 &&   DCAV0Daughters<0.5 && DCAV0ToPrimVtx<2 && DCAPosToPrimVtx <3 && DCANegToPrimVtx <3 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <1 && CascRadius <20 && V0CosPointingAngle>0.995 &&  V0Radius <60 ){
+            hmass_anti_csi->Fill(mass_csi );
+        }
+
+    }
+    #pragma endregion
+    //
+    #pragma region //prendi funzioni di fit dei PT da file root (SONO LE FUNZIONI USATE IN TAGLI_VERO)
+    TFile* input_gauss= new TFile("grafici_parametri.root", "READ");
+    TF1* funz_Pt3= (TF1*) input_gauss->Get("funzione_fit_Pt3");
+    TF1* funz_Pt4= (TF1*) input_gauss->Get("funzione_fit_Pt4");
+    TF1* funz_Pt5= (TF1*) input_gauss->Get("funzione_fit_Pt5");
+    TF1* funz_Pt6= (TF1*) input_gauss->Get("funzione_fit_Pt6");
+
+    #pragma endregion
+    //
+    #pragma region //PRENDO I VALORI DEI PARAMETRI DI FIT DALLE FUNZIONI DI FIT 
+    double A_Pt3= funz_Pt3->GetParameter(0);
+    double mu_Pt3=funz_Pt3->GetParameter(1);
+    double sigma_Pt3= funz_Pt3->GetParameter(2);
+    //
+    double A_Pt4= funz_Pt4->GetParameter(0);
+    double mu_Pt4=funz_Pt4->GetParameter(1);
+    double sigma_Pt4= funz_Pt4->GetParameter(2);
+    //
+    double A_Pt5= funz_Pt5->GetParameter(0);
+    double mu_Pt5=funz_Pt5->GetParameter(1);
+    double sigma_Pt5= funz_Pt5->GetParameter(2);
+    //
+    double A_Pt6= funz_Pt6->GetParameter(0);
+    double mu_Pt6=funz_Pt6->GetParameter(1);
+    double sigma_Pt6= funz_Pt6->GetParameter(2);
+     //cout<<"risultati funzioni di fit in Pt: \n"<< A_Pt3 <<" "<<mu_Pt3<<" "<<sigma_Pt3<<" \n"<<A_Pt4 <<" "<<mu_Pt4<<" "<<sigma_Pt4<<" \n"<<A_Pt5 <<" "<<mu_Pt5<<" "<<sigma_Pt5<<" \n"<<A_Pt6 <<" "<<mu_Pt6<<" "<<sigma_Pt6<<endl;
+
+    #pragma endregion
+    //
+    #pragma region //INTEGRAZIONE
+    double integrale_Pt3= hmass_Pt3->Integral(hmass_Pt3->FindBin(mu_Pt3-3*sigma_Pt3), hmass_Pt3->FindBin(mu_Pt3+3*sigma_Pt3));
+    double integrale_Pt4= hmass_Pt4->Integral(hmass_Pt4->FindBin(mu_Pt4-3*sigma_Pt4), hmass_Pt4->FindBin(mu_Pt4+3*sigma_Pt4));
+    double integrale_Pt5= hmass_Pt5->Integral(hmass_Pt5->FindBin(mu_Pt5-3*sigma_Pt5), hmass_Pt5->FindBin(mu_Pt5+3*sigma_Pt5));
+    double integrale_Pt6= hmass_Pt6->Integral(hmass_Pt6->FindBin(mu_Pt6-3*sigma_Pt6), hmass_Pt6->FindBin(mu_Pt6+3*sigma_Pt6));
+    vector<double> Pt_x= { 1.25, 1.75, 2.25, 2.75};
+    vector<double> dati_recMC={integrale_Pt3, integrale_Pt4, integrale_Pt5, integrale_Pt6};
+    cout<<"dati delle ricostruite montecarlo: ";
+    for(vector<double>::const_iterator it= dati_recMC.begin(); it != dati_recMC.end(); it++){
+        cout<<*it<< " ";
+    }
+    cout<<" "<<endl;
+    TCanvas* crec= new TCanvas("crec", "ricostruite montecarlo", 800, 600);
+    TGraphErrors* grec= new TGraphErrors(4, Pt_x.data(), dati_recMC.data(), nullptr, nullptr );
+    crec->cd();
+    grec->Draw("AP.");
+    grec->SetMarkerStyle(21);
+
+    #pragma endregion
+    //
+    #pragma region  //calcolo Axepsilon
+     
+    vector<double> accettanza;
+    double acc=0; //variabile accettanza, dove mettiamo i valori del ciclo for
+    //
+    int size= dati_genMC.size();
+    //
+    for(int i=0; i<size; i++){
+        acc= dati_recMC[i]/dati_genMC[i];
+        accettanza.push_back(acc);
+    }
+    //
+    TGraphErrors* acc_eff= new TGraphErrors(size, Pt_x.data(), accettanza.data(), nullptr, nullptr );
+    TCanvas* c_acc= new TCanvas("c_acc", "grafico accettanza x efficienza", 800, 600);
+    c_acc->cd();
+    acc_eff->Draw("AP.");
+    acc_eff->SetMarkerStyle(21);
+    //
+    cout<<"valori di accettanza x efficienza: "<<endl;
+    for(vector<double>::const_iterator it= accettanza.begin(); it!= accettanza.end(); it++){
+        cout<<*it<< " ";
+    }
+    cout<<" "<<endl;
+    //
+    #pragma endregion
+    //
+    #pragma region //GRAFICO COMPLETO SPETTRO PT
+    TGraphErrors* spettro_Pt_cov= (TGraphErrors*)input_gauss->Get("spettro_Pt_TGraphErrors_covarianza");
+    TGraphErrors* spettro_Pt_no_cov= (TGraphErrors*)input_gauss->Get("spettro_Pt_TGraphErrors_no_covarianza");
+    for(int i=0; i<4; i++){
+        spettro_Pt_cov->SetPoint(i, spettro_Pt_cov->GetPointX(i),(spettro_Pt_cov->GetPointY(i))/accettanza[i] );
+        spettro_Pt_cov->SetPointError(i, spettro_Pt_cov->GetErrorX(i),(spettro_Pt_cov->GetErrorY(i))/accettanza[i] );
+        spettro_Pt_no_cov->SetPoint(i, spettro_Pt_no_cov->GetPointX(i),(spettro_Pt_no_cov->GetPointY(i))/accettanza[i] );
+        spettro_Pt_no_cov->SetPointError(i, spettro_Pt_no_cov->GetErrorX(i),(spettro_Pt_no_cov->GetErrorY(i))/accettanza[i] );
+    }
+    TCanvas* c_spettri= new TCanvas("c_spettri", "Spettro in Pt (con accettanza ed efficienza)", 1000, 800);
+    c_spettri->Divide(1,2);
+    //
+    c_spettri->cd(1);
+    spettro_Pt_cov->Draw("AP.");
+    spettro_Pt_cov->SetMarkerStyle(21);
+    spettro_Pt_cov->SetTitle("spettro con matrice di covarianza (ed effxacc)");
+    //
+    c_spettri->cd(2);
+    spettro_Pt_no_cov->Draw("AP.");
+    spettro_Pt_no_cov->SetMarkerStyle(21);
+    spettro_Pt_no_cov->SetTitle("spettro senza matrice di covarianza (ed effxacc)");
+    #pragma endregion
+
+
+      TFile* output= new TFile("grafici_accettanza_efficienza.root", "UPDATE");
+      c_hist_gen->Write("istogramma generate", TObject::kOverwrite);
+      hmass_Pt3->Write("istogramma Pt3 rec",  TObject::kOverwrite);
+      hmass_Pt4->Write("istogramma Pt4 rec",  TObject::kOverwrite);
+      hmass_Pt5->Write("istogramma Pt5 rec",  TObject::kOverwrite);
+      hmass_Pt6->Write("istogramma Pt6 rec",  TObject::kOverwrite);
+      c_acc->Write("grafico accettanzaxefficienza", TObject::kOverwrite );
+      c_spettri->Write("spettri in Pt con accxeff", TObject::kOverwrite);
+
+
+
+}

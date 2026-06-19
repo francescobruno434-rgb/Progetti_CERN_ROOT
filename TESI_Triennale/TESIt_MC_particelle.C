@@ -3,10 +3,13 @@
 #include "TF1.h"
 #include "TFile.h"
 #include "TGraphErrors.h"
+#include "TGraph.h"
 #include<vector>
 #include "TH1F.h"
 #include "TH1D.h"
 #include "TH3D.h"
+#include "BWUtils.h"
+#include "TMath.h"
 
 using namespace std;
 
@@ -95,7 +98,7 @@ void TESIt_MC_particelle(){
     tree->SetBranchAddress("fTreeCascVarV0Radius", &V0Radius);
     float CascVarPt=0;
     tree->SetBranchAddress("fTreeCascVarPt", &CascVarPt);
-    float CascVarPID=0;
+    int CascVarPID=0;
     tree->SetBranchAddress("fTreeCascVarPID", &CascVarPID);
     #pragma endregion 
     //  
@@ -121,7 +124,7 @@ void TESIt_MC_particelle(){
     for(int i=0; i<len; i++){
         tree->GetEntry(i);
         //&& CascCosToPointingAngle>0.98 && V0CosPointingAngle>0.99 && DCAV0Daughters<0.3 && DCABachToPrimVtx<5
-        if(charge<=0 && CascVarPID= 3312 && DCACascDaughters<0.1 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9  && V0CosPointingAngle>0.998 ){
+        if(charge<=0 && CascVarPID== 3312 && DCACascDaughters<0.1 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9  && V0CosPointingAngle>0.998 ){
             hmass_csi->Fill(mass_csi);
             Pt->Fill(CascVarPt);
             int num_bin=Pt->FindBin(CascVarPt); //ottengo il numero del bin da mettere poi per lo spettro di massa invariante
@@ -157,7 +160,7 @@ void TESIt_MC_particelle(){
                 hmass_Pt10->Fill(mass_csi); //metti la massa
             }
         }
-        if(charge>0 && DCACascDaughters<0.2  && CascVarPID= -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.998 &&  V0Radius <20 ){
+        if(charge>0 && DCACascDaughters<0.2  && CascVarPID== -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.998 &&  V0Radius <20 ){
             hmass_anti_csi->Fill(mass_csi );
         }
 
@@ -189,18 +192,32 @@ void TESIt_MC_particelle(){
     double A_Pt6= funz_Pt6->GetParameter(0);
     double mu_Pt6=funz_Pt6->GetParameter(1);
     double sigma_Pt6= funz_Pt6->GetParameter(2);
+     //cout<<"risultati funzioni di fit in Pt: \n"<< A_Pt3 <<" "<<mu_Pt3<<" "<<sigma_Pt3<<" \n"<<A_Pt4 <<" "<<mu_Pt4<<" "<<sigma_Pt4<<" \n"<<A_Pt5 <<" "<<mu_Pt5<<" "<<sigma_Pt5<<" \n"<<A_Pt6 <<" "<<mu_Pt6<<" "<<sigma_Pt6<<endl;
+
     #pragma endregion
     //
     #pragma region //INTEGRAZIONE
     double integrale_Pt3= hmass_Pt3->Integral(hmass_Pt3->FindBin(mu_Pt3-3*sigma_Pt3), hmass_Pt3->FindBin(mu_Pt3+3*sigma_Pt3));
-    double integrale_Pt4= gaus_Pt4->Integral(hmass_Pt3->FindBin(mu_Pt4-3*sigma_Pt4), hmass_Pt3->FindBin(mu_Pt4+3*sigma_Pt4));
-    double integrale_Pt5= gaus_Pt5->Integral(hmass_Pt3->FindBin(mu_Pt5-3*sigma_Pt5), hmass_Pt3->FindBin(mu_Pt5+3*sigma_Pt5));
-    double integrale_Pt6= gaus_Pt6->Integral(hmass_Pt3->FindBin(mu_Pt6-3*sigma_Pt6), hmass_Pt3->FindBin(mu_Pt6+3*sigma_Pt6));
+    double integrale_Pt4= hmass_Pt4->Integral(hmass_Pt4->FindBin(mu_Pt4-3*sigma_Pt4), hmass_Pt4->FindBin(mu_Pt4+3*sigma_Pt4));
+    double integrale_Pt5= hmass_Pt5->Integral(hmass_Pt5->FindBin(mu_Pt5-3*sigma_Pt5), hmass_Pt5->FindBin(mu_Pt5+3*sigma_Pt5));
+    double integrale_Pt6= hmass_Pt6->Integral(hmass_Pt6->FindBin(mu_Pt6-3*sigma_Pt6), hmass_Pt6->FindBin(mu_Pt6+3*sigma_Pt6));
+    vector<double> Pt_x= { 1.25, 1.75, 2.25, 2.75};
     vector<double> dati_recMC={integrale_Pt3, integrale_Pt4, integrale_Pt5, integrale_Pt6};
+    cout<<"dati delle ricostruite montecarlo: ";
+    for(vector<double>::const_iterator it= dati_recMC.begin(); it != dati_recMC.end(); it++){
+        cout<<*it<< " ";
+    }
+    cout<<" "<<endl;
+    TCanvas* crec= new TCanvas("crec", "ricostruite montecarlo", 800, 600);
+    TGraphErrors* grec= new TGraphErrors(4, Pt_x.data(), dati_recMC.data(), nullptr, nullptr );
+    crec->cd();
+    grec->Draw("AP.");
+    grec->SetMarkerStyle(21);
+
     #pragma endregion
     //
     #pragma region  //calcolo Axepsilon
-     vector<double> Pt_x= { 1.25, 1.75, 2.25, 2.75};
+     
     vector<double> accettanza;
     double acc=0; //variabile accettanza, dove mettiamo i valori del ciclo for
     //
@@ -216,26 +233,221 @@ void TESIt_MC_particelle(){
     c_acc->cd();
     acc_eff->Draw("AP.");
     acc_eff->SetMarkerStyle(21);
+    //
+    cout<<"valori di accettanza x efficienza: "<<endl;
+    for(vector<double>::const_iterator it= accettanza.begin(); it!= accettanza.end(); it++){
+        cout<<*it<< " ";
+    }
+    cout<<" "<<endl;
+    //
     #pragma endregion
     //
     #pragma region //GRAFICO COMPLETO SPETTRO PT
     TGraphErrors* spettro_Pt_cov= (TGraphErrors*)input_gauss->Get("spettro_Pt_TGraphErrors_covarianza");
     TGraphErrors* spettro_Pt_no_cov= (TGraphErrors*)input_gauss->Get("spettro_Pt_TGraphErrors_no_covarianza");
     for(int i=0; i<4; i++){
-        spettro_Pt_cov->SetPoint(i, spettro_Pt_cov->GetPointX(i),(spettro_Pt_cov->GetPointY(i))/accettanza[i] )
-        spettro_Pt_cov->SetPointError(i, spettro_Pt_cov->GetErrorX(i),(spettro_Pt_cov->GetErrorY(i))/accettanza[i] )
+        spettro_Pt_cov->SetPoint(i, spettro_Pt_cov->GetPointX(i),(spettro_Pt_cov->GetPointY(i))/accettanza[i] );
+        spettro_Pt_cov->SetPointError(i, spettro_Pt_cov->GetErrorX(i),(spettro_Pt_cov->GetErrorY(i))/accettanza[i] );
+        spettro_Pt_no_cov->SetPoint(i, spettro_Pt_no_cov->GetPointX(i),(spettro_Pt_no_cov->GetPointY(i))/accettanza[i] );
+        spettro_Pt_no_cov->SetPointError(i, spettro_Pt_no_cov->GetErrorX(i),(spettro_Pt_no_cov->GetErrorY(i))/accettanza[i] );
     }
-    TCanvas* c_spettri= new TCanvas("c_spettri", 1000, 800);
+    TCanvas* c_spettri= new TCanvas("c_spettri", "Spettro in Pt (con accettanza ed efficienza)", 1000, 800);
     c_spettri->Divide(1,2);
     //
     c_spettri->cd(1);
     spettro_Pt_cov->Draw("AP.");
     spettro_Pt_cov->SetMarkerStyle(21);
+    spettro_Pt_cov->SetTitle("spettro con matrice di covarianza (ed effxacc)");
     //
     c_spettri->cd(2);
     spettro_Pt_no_cov->Draw("AP.");
     spettro_Pt_no_cov->SetMarkerStyle(21);
+    spettro_Pt_no_cov->SetTitle("spettro senza matrice di covarianza (ed effxacc)");
+
+    
+
+    //calcolo la somma dei valori dello spettro in Pt
+    double integral=0;
+    for(int i=0; i<4; i++){
+        integral+=spettro_Pt_cov->GetPointY(i);
+    }
+    cout<<"SOMMA PUNTI SPETTRO CORRETTO IN PT "<<integral<<endl;
     #pragma endregion
 
+    //
+    #pragma region //FIT FUNZIONE SPECIALE
+    //
+     TFile* output_2= new TFile("grafici_accettanza_efficienza.root", "READ");
+    TGraphErrors* spettro_Pt_antiparticelle= (TGraphErrors*) output_2->Get("spettro_Pt_covarianza antiparticelle  (con la covarianza)"); //prendo il grafico dello spettro in Pt delle antiparticelle
+    //BGBlastWave_Func è la forma funzionale di nostro interesse; bisogna darle in pasto 2 vettori, uno con il Pt, l'altro con 
+    //massa, Beta max, temp, n, norm
+    vector<double> p_Blast_Func={1.02989e+00 , 7.55390e-01, 1.44581e-01 ,   2.02720e+00 , 3.20523e+06};
+    //
+    //creo i vettori per mettere i valori dei punti dello spettro in Pt delle antiparticelle
+    vector<double> x_spettro_Pt_antiparticelle;
+    vector<double> x_spettro_Pt_particelle;
+    //
+    //con il ciclo riempio i vettori dello spettro in Pt antiparticelle
+    //NB; i punti x sono i valori medi dei bin in Pt
+    for(int i=0; i<4; i++){
+        double x= spettro_Pt_antiparticelle->GetPointX(i);
+        double x2= spettro_Pt_cov->GetPointX(i);
+        x_spettro_Pt_antiparticelle.push_back(x);
+        x_spettro_Pt_particelle.push_back(x2);
 
+    }
+    //
+    //PARTICELLE
+    //
+    //metto i parametri giusti, FISSATI; è libera solo la normalizzazione (SetParameter, non Fixparameter)
+    TF1* funz_fit_Pt_particelle= BGBlastWave("fit spettro Pt particelle", 1.22989e+00, 7553.90e-01, 1.44581e-01 ,  2.02720e+00,   3.20523e+06  );
+    funz_fit_Pt_particelle->FixParameter(0, 1.65989e+00 );
+    funz_fit_Pt_particelle->FixParameter(1,  7.55390e-01 );
+     funz_fit_Pt_particelle->FixParameter(2,  1.44581e-01);
+    funz_fit_Pt_particelle->FixParameter(3,  2.02720e+00);
+    funz_fit_Pt_particelle->SetParameter(4,   3.20523e+06 );
+    //
+    //ANTIPARTICELLE
+    TF1* funz_fit_Pt_antiparticelle= BGBlastWave("fit spettro Pt antiparticelle", 1.02989e+00, 7.55390e-01, 1.44581e-01 ,  2.02720e+00,  3.20523e+06 );
+    funz_fit_Pt_antiparticelle->FixParameter(0, 1.62989e+00 );
+    funz_fit_Pt_antiparticelle->FixParameter(1,  7.55390e-01 );
+     funz_fit_Pt_antiparticelle->FixParameter(2,  1.44581e-01);
+    funz_fit_Pt_antiparticelle->FixParameter(3,  2.02720e+00);
+
+    #pragma endregion
+    //
+   #pragma region //SCRITTURA GRAFICI SPETTRO IN PT PARTICELLE E !!ANTIPARTICELLE!!  (UNICO CANVAS)
+
+   
+
+    /*//creo i vettori per mettere i valori dei punti dello spettro in Pt delle antiparticelle
+    vector<double> x_spettro_Pt_antiparticelle;
+    vector<double> y_spettro_Pt_antiparticelle;
+    vector<double> err_x_spettro_Pt_antiparticelle;
+    vector<double> err_y_spettro_Pt_antiparticelle;
+    //con il ciclo riempio i vettori dello spettro in Pt antiparticell
+    for(int i=0; i<4; i++){
+        double x= spettro_Pt_antiparticelle->GetPointX(i);
+        double y= spettro_Pt_antiparticelle->GetPointY(i);
+        double errx= spettro_Pt_antiparticelle->GetErrorX(i);
+        double erry= spettro_Pt_antiparticelle->GetErrorY(i);
+
+    }*/
+
+    TCanvas* c_spettri_part_antipart= new TCanvas("c_spettri_part_antipart", "Spettro Pt completo particelle e antiparticelle", 800, 600);
+    c_spettri_part_antipart->cd();
+    c_spettri_part_antipart->DrawFrame(0, 0, 5, 3700);
+
+    //Ora  clono i TGraph, per non avere problemi di memoria lol :(
+    TGraphErrors* spettro_Pt_antiparticelle_2= (TGraphErrors*)spettro_Pt_antiparticelle->Clone();
+    TGraphErrors* spettro_Pt_cov_2= (TGraphErrors*)spettro_Pt_cov->Clone();
+
+    //
+    funz_fit_Pt_antiparticelle->SetLineColor(2);
+    funz_fit_Pt_antiparticelle->SetRange(0, 5);
+    spettro_Pt_antiparticelle_2->Fit(funz_fit_Pt_antiparticelle, "R");
+    spettro_Pt_antiparticelle_2->Draw("P.");
+    spettro_Pt_antiparticelle_2->SetMarkerStyle(21);
+    spettro_Pt_antiparticelle_2->SetLineColor(2);
+    spettro_Pt_antiparticelle_2->SetMarkerColor(2);
+    cout<<"P value spettro Pt antiparticelle=n "<< funz_fit_Pt_antiparticelle->GetProb()<<endl;
+
+    //
+    funz_fit_Pt_particelle->SetLineColor(3);
+     funz_fit_Pt_particelle->SetRange(0, 5);
+    spettro_Pt_cov_2->Fit(funz_fit_Pt_particelle, "R");
+    spettro_Pt_cov_2->Draw("P SAME");
+    spettro_Pt_cov_2->SetLineColor(3);
+    spettro_Pt_cov_2->SetMarkerStyle(21);
+    spettro_Pt_cov_2->SetMarkerColor(3);
+    cout<<"P value spettro Pt particelle= "<<funz_fit_Pt_particelle->GetProb()<<endl;
+  
+    //
+    //prendiamo i parametri di normalizzazione dei due TF1
+    /*double norm_part=funz_fit_Pt_particelle->GetParameter(4);
+    double norm_antipart= funz_fit_Pt_antiparticelle->GetParameter(4);
+    funz_fit_Pt_particelle->SetParameter(4, norm_part);
+    funz_fit_Pt_antiparticelle->SetParameter(4, norm_antipart);
+    //
+    TCanvas* c_funz_fit_spettro_Pt= new TCanvas("c_funz_fit_spettro_Pt", "funzioni di fit dello spettro in Pt", 800, 600);
+
+    c_funz_fit_spettro_Pt->cd();
+    c_funz_fit_spettro_Pt->DrawFrame(0, 0, 5, 3600);
+    funz_fit_Pt_particelle->SetRange(0, 5);
+    funz_fit_Pt_antiparticelle->SetRange(0, 5);
+    funz_fit_Pt_antiparticelle->Draw("C");
+    funz_fit_Pt_particelle->Draw("C SAME");*/
+
+
+
+    #pragma endregion
+    //
+    #pragma region //SCRITTURA GRAFICI IN OUTPUT (SU grafici_accettanza_efficienza.root)
+      TFile* output= new TFile("grafici_accettanza_efficienza.root", "UPDATE");
+      c_hist_gen->Write("istogramma generate", TObject::kOverwrite);
+      hmass_Pt3->Write("istogramma Pt3 rec",  TObject::kOverwrite);
+      hmass_Pt4->Write("istogramma Pt4 rec",  TObject::kOverwrite);
+      hmass_Pt5->Write("istogramma Pt5 rec",  TObject::kOverwrite);
+      hmass_Pt6->Write("istogramma Pt6 rec",  TObject::kOverwrite);
+      c_acc->Write("grafico accettanzaxefficienza", TObject::kOverwrite );
+      c_spettri->Write("spettri in Pt con accxeff", TObject::kOverwrite);
+      c_spettri_part_antipart->Write("Spettro Pt particelle e antiparticelle insieme", TObject::kOverwrite );
+      output->Close();
+    #pragma endregion
+
+    #pragma region //CALCOLO INTEGRALI PUNTI MANCANTI PARTICELLE
+    //dividiamo l'intervallo 0-1 inn 10 intervalli, ciascuno di ampiezza 0,1; a questo punto facciamo l'integrale in ogni intervallo e poi dividiamo per ampiezza
+    //
+    //valori di normalizzazione delle funzioni speciali
+    double norm_part=funz_fit_Pt_particelle->GetParameter(4);
+    double norm_antipart= funz_fit_Pt_antiparticelle->GetParameter(4);
+    funz_fit_Pt_particelle->SetParameter(4, norm_part);
+    funz_fit_Pt_antiparticelle->SetParameter(4, norm_antipart);
+    //
+    //n è il numero di punti che voglio
+    double n=10;
+     double dx= 1/n;
+    //minimo e massimo di integrazione
+    double xmin_int=0;
+    double xmax_int=dx;
+    vector<double> x_part_nuove;
+    vector<double> y_part_nuove;
+    vector<double> y_antipart_nuove;
+    double sum_part_nuove=0; //sum contiene la somma dei valori dei bin
+     double sum_antipart_nuove=0; //sum contiene la somma dei valori dei bin
+     
+    //
+    //riempio i vettori
+    for(int i=0; i<n; i++){
+        double integral_part= funz_fit_Pt_particelle->Integral(xmin_int, xmax_int)/dx;
+        double integral_antipart= funz_fit_Pt_antiparticelle->Integral(xmin_int, xmax_int)/dx;
+        double x_nuova= (xmin_int+xmax_int)/2;
+        x_part_nuove.push_back(x_nuova);
+        y_part_nuove.push_back(integral_part);
+        y_antipart_nuove.push_back(integral_antipart);
+        xmin_int+=dx;
+        xmax_int+=dx;
+        sum_part_nuove+=integral_part;
+        sum_antipart_nuove+= integral_antipart;
+
+    }
+    //
+    //aggiungo i nuovi punti al CANVAS
+    c_spettri_part_antipart->cd();
+    TGraph* nuovi_Pt_particelle= new TGraph(n, x_part_nuove.data(), y_part_nuove.data() );
+     TGraph* nuovi_Pt_antiparticelle= new TGraph(n, x_part_nuove.data(), y_antipart_nuove.data() );
+     nuovi_Pt_particelle->SetMarkerStyle(21);
+     nuovi_Pt_antiparticelle->SetMarkerStyle(21);
+     nuovi_Pt_particelle->SetMarkerColor(3);
+     nuovi_Pt_antiparticelle->SetMarkerColor(2);
+     nuovi_Pt_particelle->SetLineColor(3);
+     nuovi_Pt_antiparticelle->SetLineColor(2);
+    
+     nuovi_Pt_particelle->Draw(" P SAME");
+    nuovi_Pt_antiparticelle->Draw(" P SAME");
+
+    cout<<"\n LA SOMMA DEI VALORI DI PARTICELLE NUOVE E' "<<sum_part_nuove<<endl;
+      cout<<"LA SOMMA DEI VALORI DI ANTIPARTICELLE NUOVE E' "<<sum_antipart_nuove<<endl;
+    
+    #pragma endregion
 }
