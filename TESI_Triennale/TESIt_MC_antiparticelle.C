@@ -30,17 +30,20 @@ void TESIt_MC_antiparticelle(){
     #pragma region //ISTOGRAMMA PT GENERATED
     TCanvas* c_hist_gen= new TCanvas("c_hist_gen", "Pt GENERATO MC", 801, 600);
     //
-    TH1D* hist_Pt_gen= genMC->ProjectionX("istogramma dei Pt generati MC");
-    double dati_Pt1= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(0), hist_Pt_gen->FindBin(0.5));
-    double dati_Pt2= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(0.5), hist_Pt_gen->FindBin(1));
-    double dati_Pt3= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(1), hist_Pt_gen->FindBin(1.5));
-    double dati_Pt4= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(1.5), hist_Pt_gen->FindBin(2) );
-    double dati_Pt5= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(2), hist_Pt_gen->FindBin(2.5));
-    double dati_Pt6= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(2.5), hist_Pt_gen->FindBin(3));
-    double dati_Pt7= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(3), hist_Pt_gen->FindBin(3.5));
-    double dati_Pt8= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(3.5), hist_Pt_gen->FindBin(4));
-    double dati_Pt9= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(4), hist_Pt_gen->FindBin(4.5));
-    double dati_Pt10= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(4.5), hist_Pt_gen->FindBin(5));
+    //taglio rapidità
+    int biny_min= genMC->GetYaxis()->FindBin(-0.5+0.001);
+    int biny_max= genMC->GetYaxis()->FindBin(0.5-0.001);
+    TH1D* hist_Pt_gen= genMC->ProjectionX("istogramma dei Pt generati MC", biny_min, biny_max);
+    double dati_Pt1= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(0+0.01), hist_Pt_gen->FindBin(0.5-0.01));
+    double dati_Pt2= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(0.5+0.01), hist_Pt_gen->FindBin(1-0.01));
+    double dati_Pt3= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(1+0.01), hist_Pt_gen->FindBin(1.5-0.01));
+    double dati_Pt4= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(1.5+0.01), hist_Pt_gen->FindBin(2-0.01) );
+    double dati_Pt5= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(2+0.01), hist_Pt_gen->FindBin(2.5-0.01));
+    double dati_Pt6= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(2.5+0.01), hist_Pt_gen->FindBin(3-0.01));
+    double dati_Pt7= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(3+0.01), hist_Pt_gen->FindBin(3.5-0.01));
+    double dati_Pt8= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(3.5+0.01), hist_Pt_gen->FindBin(4-0.01));
+    double dati_Pt9= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(4+0.01), hist_Pt_gen->FindBin(4.5-0.01));
+    double dati_Pt10= hist_Pt_gen->Integral(hist_Pt_gen->FindBin(4.5+0.01), hist_Pt_gen->FindBin(5-0.01));
 
     TH1D* hist_Pt_genMC= new TH1D("hist_Pt_genMC", "Istogramma Pt generati", 10, 0, 5);
     hist_Pt_genMC->SetBinContent(1, dati_Pt1 );
@@ -97,9 +100,11 @@ void TESIt_MC_antiparticelle(){
     tree->SetBranchAddress("fTreeCascVarPt", &CascVarPt);
     int CascVarPID=0;
     tree->SetBranchAddress("fTreeCascVarPID", &CascVarPID);
+    float CascVarRapXi=0;
+    tree->SetBranchAddress("fTreeCascVarRapXi", &CascVarRapXi);
     #pragma endregion 
     //  
-      #pragma region  //DEFINIZIONE ISTOGRAMMI MASSA TOTALE E PT
+    #pragma region  //DEFINIZIONE ISTOGRAMMI MASSA TOTALE E PT
     TH1F* hmass_csi= new TH1F("mass_csi", "massa delle particelle #Csi^-", 200, 1.3, 1.35);
     TH1F* hmass_anti_csi= new TH1F("mass_anti_csi", "massa delle anti particelle #Csi^+",200, 1.3, 1.35);
     TH1F* Pt= new TH1F("Pt", "CascVarPt", 10, 0, 5); //NB: SOLO PER PARTICELLE (carica <0)
@@ -121,16 +126,16 @@ void TESIt_MC_antiparticelle(){
     for(int i=0; i<len; i++){
         tree->GetEntry(i);
         //&& CascCosToPointingAngle>0.98 && V0CosPointingAngle>0.99 && DCAV0Daughters<0.3 && DCABachToPrimVtx<5
-        if(charge<=0 && CascVarPID== 3312 && DCACascDaughters<0.1 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9  && V0CosPointingAngle>0.998 ){
+        if(charge<=0 && CascVarPID== 3312 && DCACascDaughters<0.3 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <0.9  && V0CosPointingAngle>0.99 ){
             hmass_csi->Fill(mass_csi);
             
         }
-        if(charge>0 && DCACascDaughters<0.2  && CascVarPID== -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.998 &&  V0Radius <20 ){
+        if(charge>0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 && DCACascDaughters<0.3  && CascVarPID== -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.99 &&  V0Radius <20 ){
             hmass_anti_csi->Fill(mass_csi );
             Pt->Fill(CascVarPt);
             int num_bin=Pt->FindBin(CascVarPt); //ottengo il numero del bin da mettere poi per lo spettro di massa invariante
             //cout<<CascVarPt<< " "<<num_bin<<" "<<endl;
-            if(num_bin==1){
+            if(num_bin==1){  
                 hmass_Pt1->Fill(mass_csi); //metti la massa
             }
              else if(num_bin==2){
@@ -210,6 +215,8 @@ void TESIt_MC_antiparticelle(){
     #pragma region  //calcolo Axepsilon
      vector<double> Pt_x= { 1.25, 1.75, 2.25, 2.75};
     vector<double> accettanza;
+    vector<double> err_x_acc;
+    vector<double> err_y_acc;
     double acc=0; //variabile accettanza, dove mettiamo i valori del ciclo for
     //
     int size= dati_genMC.size();
@@ -217,9 +224,14 @@ void TESIt_MC_antiparticelle(){
     for(int i=0; i<size; i++){
         acc= dati_recMC[i]/dati_genMC[i];
         accettanza.push_back(acc);
+        err_x_acc.push_back(0.25);
+        double err_rel_squared= (1/dati_recMC[i])+ (1/dati_genMC[i]);
+        double err_rel= pow(err_rel_squared, 0.5);
+        double err_ass= err_rel* acc;
+        err_y_acc.push_back(err_ass);
     }
     //
-    TGraphErrors* acc_eff= new TGraphErrors(size, Pt_x.data(), accettanza.data(), nullptr, nullptr );
+    TGraphErrors* acc_eff= new TGraphErrors(size, Pt_x.data(), accettanza.data(),err_x_acc.data(), err_y_acc.data() );
     TCanvas* c_acc= new TCanvas("c_acc", "grafico accettanza x efficienza", 800, 600);
     c_acc->cd();
     acc_eff->Draw("AP.");
@@ -264,9 +276,10 @@ void TESIt_MC_antiparticelle(){
     hmass_Pt4->Write("istogramma Pt4 rec antiparticelle",  TObject::kOverwrite);
     hmass_Pt5->Write("istogramma Pt5 rec antiparticelle",  TObject::kOverwrite);
     hmass_Pt6->Write("istogramma Pt6 rec antiparticelle",  TObject::kOverwrite);
-    c_acc->Write("grafico accettanzaxefficienza antiparticelle", TObject::kOverwrite );
+    acc_eff->Write("grafico accettanzaxefficienza antiparticelle", TObject::kOverwrite );
     c_spettri->Write("spettri in Pt con accxeff antiparticelle", TObject::kOverwrite);
     spettro_Pt_cov->Write("spettro_Pt_covarianza antiparticelle  (con la covarianza)", TObject::kOverwrite);
+     spettro_Pt_no_cov->Write("spettro_Pt antiparticelle (senza la covarianza)", TObject::kOverwrite);
     //salvo il grafico su un file .root in modo che poi i dati dello spettro possano essere pescati dal file MC_particelle per mettere tutto su un solo file
 
     output->Close();
