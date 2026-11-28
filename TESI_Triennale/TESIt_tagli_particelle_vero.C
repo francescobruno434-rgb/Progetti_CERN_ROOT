@@ -11,6 +11,7 @@
 #include <fstream>
 #include "TLegend.h"
 #include "TGraphAsymmErrors.h"
+#include "TMultiGraph.h"
 using namespace std;
 
 gStyle->SetOptStat(0); //non mi fa il box delle statistiche)
@@ -66,8 +67,16 @@ void TESIt_tagli_particelle_vero(){
     #pragma endregion 
     //     
     #pragma region  //DEFINIZIONE ISTOGRAMMI MASSA TOTALE E PT
+    double xmin=1.3;
+    double xmax=1.35;
     TH1F* hmass_csi= new TH1F("mass_csi", "massa delle particelle #Csi^-", 200, 1.3, 1.35);
     TH1F* hmass_anti_csi= new TH1F("mass_anti_csi", "massa delle anti particelle #Csi^+",200, 1.3, 1.35);
+    //grafico con massa senza tagli
+     TH1F* hmass_csi_2= new TH1F("mass_csi_2", "massa delle particelle #Csi^-", 40, xmin, xmax);
+    TH1F* hmass_anti_csi_2= new TH1F("mass_anti_csi_2", "massa delle anti particelle #Csi^+",40, xmin, xmax);
+    TH1F* hmass_csi_not= new TH1F("hmass_csi_not", "massa grezza particelle csi-", 40, xmin, xmax);
+    TH1F* hmass_anti_csi_not= new TH1F("hmass_anti_csi_not", "massa grezza particelle csi+", 40, xmin, xmax);
+    //
     TH1F* Pt= new TH1F("Pt", "CascVarPt", 10, 0, 5); //NB: SOLO PER PARTICELLE (carica <0)
     TH1F* hmass_Pt1= new TH1F("hmass_Pt1", "Pt1", 40,  1.3, 1.35 );
     TH1F* hmass_Pt2= new TH1F("hmass_Pt2", "Pt2", 60,  1.3, 1.35 );
@@ -79,6 +88,7 @@ void TESIt_tagli_particelle_vero(){
     TH1F* hmass_Pt8= new TH1F("hmass_Pt8", "Pt8", 30,  1.316, 1.323 );
     TH1F* hmass_Pt9= new TH1F("hmass_Pt9", "Pt9", 30,  1.322, 1.328 );
     TH1F* hmass_Pt10= new TH1F("hmass_P10", "Pt10", 60,  1.319, 1.328 );
+    TH1F* hmass_Pt3_2= new TH1F("hmass_Pt3_3", "Pt3 con più bin", 200,  1.3, 1.35 );
     #pragma endregion
     //
     #pragma region //CICLO IF PER PRENDERE I DATI DAL TTREE (CON TAGLI!!)
@@ -87,8 +97,15 @@ void TESIt_tagli_particelle_vero(){
     for(int i=0; i<len; i++){
         tree->GetEntry(i);
         //&& CascCosToPointingAngle>0.98 && V0CosPointingAngle>0.99 && DCAV0Daughters<0.3 && DCABachToPrimVtx<5
-        if(charge<=0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 && DCACascDaughters<0.3 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <0.9  && V0CosPointingAngle>0.99 ){
+        if(mass_csi>1.3 && mass_csi<1.35 && charge<0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 ){
+            hmass_csi_not->Fill(mass_csi);
+        }
+        if(mass_csi>1.3 && mass_csi<1.35 && charge>0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 ){
+            hmass_anti_csi_not->Fill(mass_csi);
+        }
+        if(charge<=0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 && DCACascDaughters<0.3 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <1  && V0CosPointingAngle>0.99 && CascRadius <10 &&  V0Radius<20 ){
             hmass_csi->Fill(mass_csi);
+            hmass_csi_2->Fill(mass_csi);
             Pt->Fill(CascVarPt);
             int num_bin=Pt->FindBin(CascVarPt); //ottengo il numero del bin da mettere poi per lo spettro di massa invariante
             //cout<<CascVarPt<< " "<<num_bin<<" "<<endl;
@@ -100,6 +117,7 @@ void TESIt_tagli_particelle_vero(){
             }
              else if(num_bin==3){
                 hmass_Pt3->Fill(mass_csi); //metti la massa
+                hmass_Pt3_2->Fill(mass_csi);
             }
              else if(num_bin==4){
                 hmass_Pt4->Fill(mass_csi); //metti la massa
@@ -123,16 +141,89 @@ void TESIt_tagli_particelle_vero(){
                 hmass_Pt10->Fill(mass_csi); //metti la massa
             }
         }
-        if(charge>0 && DCACascDaughters<0.2    && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.998 &&  V0Radius <20 ){
+        if(charge>0 && DCACascDaughters<0.3    && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.998 &&  V0Radius <20 ){
             hmass_anti_csi->Fill(mass_csi );
+            hmass_anti_csi_2->Fill(mass_csi );
         }
 
     }
     #pragma endregion
      //funzione di fit particelle
+
+    #pragma region //GRAFICI CON MASSA CON E SENZA TAGLI
+    
+    TCanvas* c_masse_t_e_not= new TCanvas("c_masse_t_e_not", "masse invarianti con e senza tagli Xi-", 800, 600);
+    c_masse_t_e_not->SetLogy();
+    //
+    TCanvas* c_anti_masse_t_e_not= new TCanvas("c_anti_masse_t_e_not", "masse invarianti con e senza tagli Xi+", 800, 600);
+    c_anti_masse_t_e_not->SetLogy();
+    //
+    //Xi-
+    c_masse_t_e_not->cd();
+    hmass_csi_not->GetXaxis()->SetTitle("massa invariante (Gev/c^{2})");
+    hmass_csi_not->GetYaxis()->SetTitle("conteggi");
+    hmass_csi_not->GetYaxis()->SetRangeUser(10, hmass_csi_not->GetMaximum() * 10);
+     //asse x
+    hmass_csi_not->GetXaxis()->SetTitleSize(0.04);
+    hmass_csi_not->GetXaxis()->SetTitleOffset(0.890);
+    //asse y
+    hmass_csi_not->GetYaxis()->SetTitleSize(0.059);
+    hmass_csi_not->GetYaxis()->SetTitleOffset(0.50);
+    //
+    hmass_csi_not->SetTitle("grafici di massa invariante delle #Xi^{-}");
+    hmass_csi_not->SetLineColor(kBlue);
+    hmass_csi_not->Draw("E");
+    //
+    hmass_csi_2->SetLineColor(kRed);
+    hmass_csi_2->Draw("SAME E");
+    //
+    TLegend* l_part_not= new TLegend(0.65,0.7,0.98,0.98);
+    l_part_not->AddEntry(hmass_csi_2, "con tagli", "L");
+     l_part_not->AddEntry(hmass_csi_not, "senza tagli", "L");
+     l_part_not->Draw();
+     //
+     //
+    //masse Xi+
+    c_anti_masse_t_e_not->cd();
+
+    hmass_anti_csi_not->GetXaxis()->SetTitle("massa invariante (Gev/c^{2})");
+    hmass_anti_csi_not->GetYaxis()->SetTitle("conteggi");
+     //asse x
+    hmass_anti_csi_not->GetXaxis()->SetTitleSize(0.04);
+    hmass_anti_csi_not->GetXaxis()->SetTitleOffset(0.890);
+    //asse y
+    hmass_anti_csi_not->GetYaxis()->SetTitleSize(0.059);
+    hmass_anti_csi_not->GetYaxis()->SetTitleOffset(0.50);
+    //
+    hmass_anti_csi_not->SetTitle("grafici di massa invariante delle #bar{#Xi}^{+}");
+    hmass_anti_csi_not->SetLineColor(kBlue);
+    hmass_anti_csi_not->GetYaxis()->SetRangeUser(10, hmass_anti_csi_not->GetMaximum() * 10);
+    hmass_anti_csi_not->Draw("E");
+    //
+    hmass_anti_csi_2->SetLineColor(kRed);
+    hmass_anti_csi_2->Draw("SAME E");
+    //
+    TLegend* l_antipart_not= new TLegend(0.65,0.7,0.98,0.98);
+    l_antipart_not->AddEntry(hmass_anti_csi_2, "con tagli", "L");
+     l_antipart_not->AddEntry(hmass_csi_not, "senza tagli", "L");
+     l_antipart_not->Draw();
+
+
+
+
+
+
+
+
+
+
+
+    #pragma endregion 
+
      #pragma region//FIT MASSA  CSI (CSI-)
     TF1* fit_massa_csi2= new TF1("fit_massa_csi2", "gaus(0)+pol3(3)", 1.3, 1.35);
-    fit_massa_csi2->SetParameters(80, 1.32171, 0.005, 36070,  -53700, 20000, 0);
+    //fit_massa_csi2->SetParameters(80, 1.32171, 0.005, 36070,  -53700, 20000, 0);
+     fit_massa_csi2->SetParameters(600, 1.32171, 0.005, 36070,  -53700, 20000, 0);
     fit_massa_csi2->SetParLimits(1, 1.32, 1.322);
     fit_massa_csi2->SetLineColor(kRed);
     //
@@ -141,23 +232,26 @@ void TESIt_tagli_particelle_vero(){
     
     
     //hmass_csi->Fit("fit_massa_csi", "R");
+    hmass_csi->Rebin(5);
     hmass_csi->Fit("fit_massa_csi2", "R");
     hmass_csi->SetFillColor(kBlue);
-    hmass_csi->Draw();
+    hmass_csi->SetMarkerStyle(21);
+    
+    hmass_csi->Draw("E");
     hmass_csi->SetTitle("massa invariante particelle #Xi^{-}");
-    hmass_csi->GetXaxis()->SetTitle("massa invariante (GeV)");
+    hmass_csi->GetXaxis()->SetTitle("massa invariante (GeV/c^{2})");
     hmass_csi->GetYaxis()->SetTitle("conteggi");
     //asse x
     hmass_csi->GetXaxis()->SetTitleSize(0.04);
     hmass_csi->GetXaxis()->SetTitleOffset(0.890);
     //asse y
     hmass_csi->GetYaxis()->SetTitleSize(0.059);
-    hmass_csi->GetYaxis()->SetTitleOffset(0.50);
+    hmass_csi->GetYaxis()->SetTitleOffset(0.70);
     cout<<"il p-value è: "<<fit_massa_csi2->GetProb()<<endl;
     //
     //Legenda
     TLegend* l_mass_csi= new TLegend(0.65,0.7,0.98,0.98);
-    l_mass_csi->AddEntry(hmass_csi, " conteggi m_{i} #Xi^{-}", "F");
+    //l_mass_csi->AddEntry(hmass_csi, " conteggi m_{i} #Xi^{-}", "F");
     l_mass_csi->AddEntry(fit_massa_csi2, "fit gaus+pol3", "L");
     l_mass_csi->SetTextSize(0.05);
     l_mass_csi->SetLineWidth(0);
@@ -166,27 +260,31 @@ void TESIt_tagli_particelle_vero(){
     //
     #pragma region //FIT MASSA ANTI CSI (CSI+)
         TF1* fit_massa_anti_csi= new TF1("fit_massa_anti_csi", "gaus(0)+pol3(3)", 1.3, 1.35);
-        fit_massa_anti_csi->SetParameters(12, 1.32171, 0.004, 1,  0, 0, 0);
+        //fit_massa_anti_csi->SetParameters(12, 1.32171, 0.004, 1,  0, 0, 0);
+        fit_massa_anti_csi->SetParameters(320, 1.32171, 0.004, 1,  0, 0, 0);
+        fit_massa_anti_csi->SetNpx(10000);
         fit_massa_anti_csi->SetParLimits(1, 1.32, 1.322);
         fit_massa_anti_csi->SetLineColor(kRed);
         c_m2->cd();
         //c1->SetGrid();
+        hmass_anti_csi->Rebin(5);
         hmass_anti_csi->Fit("fit_massa_anti_csi", "R");
         hmass_anti_csi->SetFillColor(kBlue);
-        hmass_anti_csi->Draw();
-        hmass_anti_csi->SetTitle("massa invariante particelle #Xi^{+}");
-        hmass_anti_csi->GetXaxis()->SetTitle("massa invariante (GeV)");
+        hmass_anti_csi->SetMarkerStyle(21);
+        hmass_anti_csi->Draw("E");
+        hmass_anti_csi->SetTitle("massa invariante antiparticelle #bar{#Xi}^{+}");
+        hmass_anti_csi->GetXaxis()->SetTitle("massa invariante (GeV/c^{2})");
          hmass_anti_csi->GetYaxis()->SetTitle("conteggi");
         //asse x
         hmass_anti_csi->GetXaxis()->SetTitleSize(0.04);
         hmass_anti_csi->GetXaxis()->SetTitleOffset(0.890);
         //asse y
         hmass_anti_csi->GetYaxis()->SetTitleSize(0.059);
-        hmass_anti_csi->GetYaxis()->SetTitleOffset(0.50);
+        hmass_anti_csi->GetYaxis()->SetTitleOffset(0.70);
         cout<<"il p-value è: "<<fit_massa_anti_csi->GetProb()<<endl;
         //Legenda
          TLegend* l_mass_anti_csi= new TLegend(0.65,0.7,0.98,0.98);
-        l_mass_anti_csi->AddEntry(hmass_anti_csi, " conteggi m_{i} #Xi^{+}", "F");
+        //l_mass_anti_csi->AddEntry(hmass_anti_csi, " conteggi m_{i} #Xi^{+}", "F");
         l_mass_anti_csi->AddEntry(fit_massa_anti_csi, "fit gaus+pol3", "L");
         l_mass_anti_csi->SetTextSize(0.05);
         l_mass_anti_csi->SetLineWidth(0);
@@ -211,6 +309,7 @@ void TESIt_tagli_particelle_vero(){
     funz_Pt3->SetParameters(70, 1.32, 0.005, -56607.5,  85825, -32500, 0);
     funz_Pt3->SetParLimits(2, 0.001, 0.01);
     funz_Pt3->SetParLimits(1, 1.32, 1.322);
+    
     //
     TF1* funz_Pt4= new TF1("funz_Pt4", "gaus(0)+pol3(3)", 1.3, 1.35);
     funz_Pt4->SetParameters(130, 1.32, 0.005, 40322.5, -60225, 22500, 0);
@@ -219,8 +318,8 @@ void TESIt_tagli_particelle_vero(){
     funz_Pt5->SetParameters(170, 1.32, 0.005, 22637.5, -33625, 12500, 0 );
     //
     TF1* funz_Pt6= new TF1("funz_Pt6", "gaus(0)+pol3(3)", 1.3, 1.35);
-    funz_Pt6->SetParameters(120, 1.32, 0.005, 70760, -106400,  40000, 0 );
-    //funz_Pt6->SetParLimits(0, 2, 3);
+    funz_Pt6->SetParameters(180, 1.32, 0.005, 70760, -106400,  40000, 0 );
+    funz_Pt6->SetParLimits(0, 170, 200);
     //funz_Pt6->SetParLimits(2, 0, 0.005);
     #pragma endregion
     //
@@ -324,9 +423,9 @@ void TESIt_tagli_particelle_vero(){
     //PT3 
     TCanvas* c_Pt3= new TCanvas("c_Pt3", "momento trasverso", 800, 600);
     hmass_Pt3->SetFillColor(kBlue);
-    hmass_Pt3->GetXaxis()->SetTitle("massa invariante (GeV)");
+    hmass_Pt3->GetXaxis()->SetTitle("massa invariante (GeV/c^{2})");
     hmass_Pt3->GetYaxis()->SetTitle("conteggi");
-    hmass_Pt3->SetTitle("Spettro di massa invariante #Xi^{-} per 1 GeV< P_{T} < 1.5 GeV");
+    hmass_Pt3->SetTitle("Spettro di massa invariante #Xi^{-} per 1 GeV/c < P_{T} < 1.5 GeV/c");
     funz_Pt3->SetLineColor(kRed);
     hmass_Pt3->Fit("funz_Pt3");
      //asse x
@@ -335,9 +434,10 @@ void TESIt_tagli_particelle_vero(){
     //asse y
     hmass_Pt3->GetYaxis()->SetTitleSize(0.059);
     hmass_Pt3->GetYaxis()->SetTitleOffset(0.50);
-    hmass_Pt3->Draw();
+    hmass_Pt3->SetMarkerStyle(21);
+    hmass_Pt3->Draw("E");
     TLegend* l_Pt3= new TLegend(0.65,0.6,0.98,0.88);
-    l_Pt3->AddEntry(hmass_Pt3, " conteggi m_{i} #Xi^{-}", "F");
+    //l_Pt3->AddEntry(hmass_Pt3, " conteggi m_{i} #Xi^{-}", "F");
     l_Pt3->AddEntry(funz_Pt3, "fit gaus+pol3", "L");
     l_Pt3->SetTextSize(0.05);
     l_Pt3->SetLineWidth(0);
@@ -345,9 +445,9 @@ void TESIt_tagli_particelle_vero(){
     //PT4
      TCanvas* c_Pt4= new TCanvas("c_Pt4", "momento trasverso", 800, 600);
     hmass_Pt4->SetFillColor(kBlue);
-     hmass_Pt4->GetXaxis()->SetTitle("massa invariante (GeV)");
+     hmass_Pt4->GetXaxis()->SetTitle("massa invariante (GeV/c^{2})");
     hmass_Pt4->GetYaxis()->SetTitle("conteggi");
-    hmass_Pt4->SetTitle("Spettro di massa invariante #Xi^{-} per 1.5 GeV< P_{T} < 2 GeV");
+    hmass_Pt4->SetTitle("Spettro di massa invariante #Xi^{-} per 1.5 GeV/c < P_{T} < 2 GeV/c");
     funz_Pt4->SetLineColor(kRed);
     hmass_Pt4->Fit("funz_Pt4");
      //asse x
@@ -356,9 +456,10 @@ void TESIt_tagli_particelle_vero(){
     //asse y
     hmass_Pt4->GetYaxis()->SetTitleSize(0.059);
     hmass_Pt4->GetYaxis()->SetTitleOffset(0.50);
-    hmass_Pt4->Draw();
+    hmass_Pt4->SetMarkerStyle(21);
+    hmass_Pt4->Draw("E");
     TLegend* l_Pt4= new TLegend(0.65,0.7,0.98,0.98);
-    l_Pt4->AddEntry(hmass_Pt4, " conteggi m_{i} #Xi^{-}", "F");
+    //l_Pt4->AddEntry(hmass_Pt4, " conteggi m_{i} #Xi^{-}", "F");
     l_Pt4->AddEntry(funz_Pt4, "fit gaus+pol3", "L");
     l_Pt4->SetTextSize(0.05);
     l_Pt4->SetLineWidth(0);
@@ -366,9 +467,9 @@ void TESIt_tagli_particelle_vero(){
     //PT5
      TCanvas* c_Pt5= new TCanvas("c_Pt5", "momento trasverso", 800, 600);
     hmass_Pt5->SetFillColor(kBlue);
-     hmass_Pt5->GetXaxis()->SetTitle("massa invariante (GeV)");
+     hmass_Pt5->GetXaxis()->SetTitle("massa invariante (GeV/c^{2})");
     hmass_Pt5->GetYaxis()->SetTitle("conteggi");
-    hmass_Pt5->SetTitle("Spettro di massa invariante #Xi^{-} per 2 GeV< P_{T} < 2.5 GeV");
+    hmass_Pt5->SetTitle("Spettro di massa invariante #Xi^{-} per 2 GeV/c < P_{T} < 2.5 GeV/c");
     funz_Pt5->SetLineColor(kRed);
     hmass_Pt5->Fit("funz_Pt5");
      //asse x
@@ -377,9 +478,10 @@ void TESIt_tagli_particelle_vero(){
     //asse y
     hmass_Pt5->GetYaxis()->SetTitleSize(0.059);
     hmass_Pt5->GetYaxis()->SetTitleOffset(0.50);
-    hmass_Pt5->Draw();
+    hmass_Pt5->SetMarkerStyle(21);
+    hmass_Pt5->Draw("E");
     TLegend* l_Pt5= new TLegend(0.65,0.7,0.98,0.98);
-    l_Pt5->AddEntry(hmass_Pt5, " conteggi m_{i} #Xi^{-}", "F");
+    //l_Pt5->AddEntry(hmass_Pt5, " conteggi m_{i} #Xi^{-}", "F");
     l_Pt5->AddEntry(funz_Pt5, "fit gaus+pol3", "L");
     l_Pt5->SetTextSize(0.05);
     l_Pt5->SetLineWidth(0);
@@ -387,9 +489,9 @@ void TESIt_tagli_particelle_vero(){
     //PT6
      TCanvas* c_Pt6= new TCanvas("c_Pt6", "momento trasverso", 800, 600);
     hmass_Pt6->SetFillColor(kBlue);
-     hmass_Pt6->GetXaxis()->SetTitle("massa invariante (GeV)");
+     hmass_Pt6->GetXaxis()->SetTitle("massa invariante (GeV/c^{2})");
     hmass_Pt6->GetYaxis()->SetTitle("conteggi");
-    hmass_Pt6->SetTitle("Spettro di massa invariante #Xi^{-} per 2.5 GeV< P_{T} < 3 GeV");
+    hmass_Pt6->SetTitle("Spettro di massa invariante #Xi^{-} per 2.5 GeV/c < P_{T} < 3 GeV/c");
     funz_Pt6->SetLineColor(kRed);
     hmass_Pt6->Fit("funz_Pt6");
      //asse x
@@ -398,9 +500,10 @@ void TESIt_tagli_particelle_vero(){
     //asse y
     hmass_Pt6->GetYaxis()->SetTitleSize(0.059);
     hmass_Pt6->GetYaxis()->SetTitleOffset(0.50);
-    hmass_Pt6->Draw();
+    hmass_Pt6->SetMarkerStyle(21);
+    hmass_Pt6->Draw("E");
     TLegend* l_Pt6= new TLegend(0.65,0.7,0.98,0.98);
-    l_Pt6->AddEntry(hmass_Pt6, " conteggi m_{i} #Xi^{-}", "F");
+    //l_Pt6->AddEntry(hmass_Pt6, " conteggi m_{i} #Xi^{-}", "F");
     l_Pt6->AddEntry(funz_Pt6, "fit gaus+pol3", "L");
     l_Pt6->SetTextSize(0.05);
     l_Pt6->SetLineWidth(0);
@@ -658,6 +761,7 @@ void TESIt_tagli_particelle_vero(){
         funz_Pt6->Write("funzione_fit_Pt6", TObject::kOverwrite );
         spettro_Pt->Write("spettro_Pt_TGraphErrors_covarianza",TObject::kOverwrite );
         spettro_Pt_err2->Write("spettro_Pt_TGraphErrors_no_covarianza",TObject::kOverwrite );
+        hmass_Pt3->Write("hmass_Pt3", TObject::kOverwrite );
         output->Close();
 
 
@@ -672,7 +776,7 @@ void TESIt_tagli_particelle_vero(){
       
       
         TCanvas* c_raw_spectrum= new TCanvas("c_raw_spectrum", "spettro raw Pt ufficiale esame", 800, 600);
-        c_raw_spectrum->DrawFrame(0, 550, 3.5, 2000, "Raw Pt spectrum; P_{T} (GeV); #frac{dN}{dP_{T}} (GeV^{-1})");
+        c_raw_spectrum->DrawFrame(0, 550, 3.5, 2000, "Raw Pt spectrum; P_{T} (GeV/c); #frac{dN}{dP_{T}} (c/GeV})");
         c_raw_spectrum->cd();
          
         spettro_Pt_err2->SetLineColor(kBlue);
@@ -685,7 +789,7 @@ void TESIt_tagli_particelle_vero(){
         spettro_Pt_antiparticelle_2->Draw("P SAME");
         TLegend* l_raw_spectrum= new TLegend(0.1,0.7,0.48,0.9);
         l_raw_spectrum->AddEntry(spettro_Pt_err2, "#Xi^{-}", "PL");
-        l_raw_spectrum->AddEntry(spettro_Pt_antiparticelle_2, "#Xi^{+}", "PL");
+        l_raw_spectrum->AddEntry(spettro_Pt_antiparticelle_2, "#bar{#Xi}^{+}", "PL");
         l_raw_spectrum->Draw();
         
         c_raw_spectrum->Update();
@@ -696,4 +800,27 @@ void TESIt_tagli_particelle_vero(){
 
 
         #pragma endregion
+
+
+
+  #pragma region //GRAFICO PT3 CON PIU' BIN
+    TCanvas* c_Pt3_2= new TCanvas("c_Pt3_2", "Pt3 particelle con più bin", 800, 600);
+     hmass_Pt3_2->GetXaxis()->SetTitle("massa invariante (GeV/c^{2})");
+    hmass_Pt3_2->GetYaxis()->SetTitle("conteggi");
+    hmass_Pt3_2->SetTitle("Spettro di massa invariante #Xi^{-} per 1 GeV/c < P_{T} < 1.5 GeV/c");
+    //asse x
+    hmass_Pt3->GetXaxis()->SetTitleSize(0.04);
+    hmass_Pt3->GetXaxis()->SetTitleOffset(0.890);
+    //asse y
+    hmass_Pt3->GetYaxis()->SetTitleSize(0.059);
+    hmass_Pt3->GetYaxis()->SetTitleOffset(0.50);
+    hmass_Pt3->SetMarkerStyle(21);
+    hmass_Pt3_2->Draw("E");
+
+
+
+
+
+
+    #pragma endregion
 }

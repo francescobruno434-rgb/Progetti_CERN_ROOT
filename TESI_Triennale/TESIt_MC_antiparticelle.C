@@ -59,6 +59,11 @@ void TESIt_MC_antiparticelle(){
     //
     hist_Pt_genMC->Draw();
     vector<double> dati_genMC={dati_Pt3, dati_Pt4, dati_Pt5, dati_Pt6};
+    cout<<"dati delle generate montecarlo: ";
+    for(vector<double>::const_iterator it= dati_genMC.begin(); it != dati_genMC.end(); it++){
+        cout<<*it<< " ";
+    }
+    cout<<" "<<endl;
     #pragma endregion
     //
 
@@ -130,7 +135,7 @@ void TESIt_MC_antiparticelle(){
             hmass_csi->Fill(mass_csi);
             
         }
-        if(charge>0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 && DCACascDaughters<0.3  && CascVarPID== -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.99 &&  V0Radius <20 ){
+        if(charge>0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 && DCACascDaughters<0.3  && CascVarPID== -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <1 && CascRadius <10 && V0CosPointingAngle>0.99 &&  V0Radius <20 ){
             hmass_anti_csi->Fill(mass_csi );
             Pt->Fill(CascVarPt);
             int num_bin=Pt->FindBin(CascVarPt); //ottengo il numero del bin da mettere poi per lo spettro di massa invariante
@@ -170,6 +175,20 @@ void TESIt_MC_antiparticelle(){
     }
     #pragma endregion
     //
+     #pragma region //GUARDO LE DISTGRIBUZIONI DI MASSA INVARIANTE PER BIN DI PT
+    TCanvas* c_spettri_m_Pt_part= new TCanvas("c_spettri_m_Pt_part", "spettri massa invariante per i Pt di RecMC", 800, 600);
+    c_spettri_m_Pt_part->Divide(2,2);
+    c_spettri_m_Pt_part->cd(1);
+    hmass_Pt3->Draw("");
+     c_spettri_m_Pt_part->cd(2);
+    hmass_Pt4->Draw("");
+     c_spettri_m_Pt_part->cd(3);
+    hmass_Pt5->Draw("");
+     c_spettri_m_Pt_part->cd(4);
+    hmass_Pt6->Draw("");
+
+    #pragma endregion
+    //
     #pragma region //prendi funzioni di fit dei PT da file root (SONO LE FUNZIONI USATE IN TAGLI_VERO)
     TFile* input_gauss= new TFile("grafici_parametri.root", "READ");
     TF1* funz_Pt3= (TF1*) input_gauss->Get("funzione_fit_Pt3");
@@ -195,7 +214,7 @@ void TESIt_MC_antiparticelle(){
     double A_Pt6= funz_Pt6->GetParameter(0);
     double mu_Pt6=funz_Pt6->GetParameter(1);
     double sigma_Pt6= funz_Pt6->GetParameter(2);
-     //cout<<"risultati funzioni di fit in Pt: \n"<< A_Pt3 <<" "<<mu_Pt3<<" "<<sigma_Pt3<<" \n"<<A_Pt4 <<" "<<mu_Pt4<<" "<<sigma_Pt4<<" \n"<<A_Pt5 <<" "<<mu_Pt5<<" "<<sigma_Pt5<<" \n"<<A_Pt6 <<" "<<mu_Pt6<<" "<<sigma_Pt6<<endl;
+     cout<<"risultati funzioni di fit in Pt: \n"<< A_Pt3 <<" "<<mu_Pt3<<" "<<sigma_Pt3<<" \n"<<A_Pt4 <<" "<<mu_Pt4<<" "<<sigma_Pt4<<" \n"<<A_Pt5 <<" "<<mu_Pt5<<" "<<sigma_Pt5<<" \n"<<A_Pt6 <<" "<<mu_Pt6<<" "<<sigma_Pt6<<endl;
 
     #pragma endregion
     //
@@ -205,11 +224,11 @@ void TESIt_MC_antiparticelle(){
     double integrale_Pt5= hmass_Pt5->Integral(hmass_Pt5->FindBin(mu_Pt5-3*sigma_Pt5), hmass_Pt5->FindBin(mu_Pt5+3*sigma_Pt5));
     double integrale_Pt6= hmass_Pt6->Integral(hmass_Pt6->FindBin(mu_Pt6-3*sigma_Pt6), hmass_Pt6->FindBin(mu_Pt6+3*sigma_Pt6));
     vector<double> dati_recMC={integrale_Pt3, integrale_Pt4, integrale_Pt5, integrale_Pt6};
-    /*cout<<"dati delle ricostruite montecarlo: ";
+    cout<<"dati delle ricostruite montecarlo: ";
     for(vector<double>::const_iterator it= dati_recMC.begin(); it != dati_recMC.end(); it++){
         cout<<*it<< " ";
     }
-    cout<<" "<<endl;*/
+    cout<<" "<<endl;
     #pragma endregion
     //
     #pragma region  //calcolo Axepsilon
@@ -237,10 +256,10 @@ void TESIt_MC_antiparticelle(){
     acc_eff->Draw("AP.");
     acc_eff->SetMarkerStyle(21);
     //
-    cout<<"valori di accettanza x efficienza: "<<endl;
-    for(vector<double>::const_iterator it= accettanza.begin(); it!= accettanza.end(); it++){
-        cout<<*it<< " ";
-    }
+    cout<<"valori di accettanza x efficienza (antiparticelle): "<<endl;
+     for(int i=0; i<size; i++){
+        cout<<accettanza[i]<< " +/- "<< err_y_acc[i]<<endl;
+      }
     cout<<" "<<endl;
     //
     #pragma endregion

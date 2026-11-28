@@ -12,6 +12,7 @@
 #include "TMath.h"
 #include "TLegend.h"
 #include "TStyle.h"
+#include "TMultiGraph.h"
 
 using namespace std;
 
@@ -70,6 +71,11 @@ void TESIt_MC_particelle(){
     c_hist_gen->cd();
     hist_Pt_genMC->Draw();
     vector<double> dati_genMC={dati_Pt3, dati_Pt4, dati_Pt5, dati_Pt6};
+     cout<<"dati delle generate montecarlo: ";
+    for(vector<double>::const_iterator it= dati_genMC.begin(); it != dati_genMC.end(); it++){
+        cout<<*it<< " ";
+    }
+    cout<<" "<<endl;
     //
     c_hist_gen_originale->cd();
     hist_Pt_gen->Draw("HIST");
@@ -143,7 +149,7 @@ void TESIt_MC_particelle(){
         tree->GetEntry(i);
         //&& CascCosToPointingAngle>0.98 && V0CosPointingAngle>0.99 && DCAV0Daughters<0.3 && DCABachToPrimVtx<5
         //&& CascVarRapXi <0.5 && CascVarRapXi> -0.5
-        if(charge<=0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 && CascVarPID== 3312 && DCACascDaughters<0.3 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <1 && V0CosPointingAngle>0.99 ){
+        if(charge<=0 && CascVarRapXi <0.5 && CascVarRapXi> -0.5 && CascVarPID== 3312 && DCACascDaughters<0.3 &&  DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.99 && CascDCAtoPVxy <1 && V0CosPointingAngle>0.99 && CascRadius <10 &&  V0Radius<20 ){
             hmass_csi->Fill(mass_csi);
             Pt->Fill(CascVarPt);
             int num_bin=Pt->FindBin(CascVarPt); //ottengo il numero del bin da mettere poi per lo spettro di massa invariante
@@ -179,7 +185,7 @@ void TESIt_MC_particelle(){
                 hmass_Pt10->Fill(mass_csi); //metti la massa
             }
         }
-        if(charge>0 && DCACascDaughters<0.2  && CascVarPID== -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.998 &&  V0Radius <20 ){
+        if(charge>0 && DCACascDaughters<0.3  && CascVarPID== -3312   && DCAV0Daughters<0.2 && DCAV0ToPrimVtx<1 && DCAPosToPrimVtx <1 && DCANegToPrimVtx <1 && CascCosToPointingAngle > 0.998 && CascDCAtoPVxy <0.9 && CascRadius <10 && V0CosPointingAngle>0.998 &&  V0Radius <20 ){
             hmass_anti_csi->Fill(mass_csi );
         }
 
@@ -278,9 +284,9 @@ void TESIt_MC_particelle(){
     c_acc->cd();
     acc_eff->SetMarkerColor(kBlue);
     acc_eff->SetLineColor(kBlue);
-    acc_eff->GetXaxis()->SetTitle("P_{T} (GeV)");
-    acc_eff->GetYaxis()->SetTitle("Accettanza #times #epsilon");
-    acc_eff->SetTitle("Valori di accettanza #times #epsilon per vari bin di P_{T}");
+    acc_eff->GetXaxis()->SetTitle("P_{T} (GeV/c)");
+    acc_eff->GetYaxis()->SetTitle("A #times #epsilon");
+    acc_eff->SetTitle("Valori di A #times #epsilon per vari bin di P_{T}");
     //asse x
     acc_eff->GetXaxis()->SetTitleSize(0.04);
     acc_eff->GetXaxis()->SetTitleOffset(0.890);
@@ -295,13 +301,16 @@ void TESIt_MC_particelle(){
     acc_anti->Draw("P SAME");
     TLegend* l_acc_eff= new TLegend(0.1,0.7,0.48,0.9);
     l_acc_eff->AddEntry(acc_eff, "#Xi^{-}", "PL");
-     l_acc_eff->AddEntry(acc_anti, "#Xi^{+}", "PL");
+     l_acc_eff->AddEntry(acc_anti, "#bar{#Xi}^{+}", "PL");
      l_acc_eff->Draw();
     //
-    cout<<"valori di accettanza x efficienza: "<<endl;
-    for(vector<double>::const_iterator it= accettanza.begin(); it!= accettanza.end(); it++){
-        cout<<*it<< " ";
-    }
+    cout<<"valori di accettanza x efficienza (PARTICELLE): "<<endl;
+    //for(vector<double>::const_iterator it= accettanza.begin(); it!= accettanza.end(); it++){
+        //cout<<*it<< " +/- "<<pow(*it, 0.5)<<endl;
+      //  }
+      for(int i=0; i<size; i++){
+        cout<<accettanza[i]<< " +/- "<< err_y_acc[i]<<endl;
+      }
     cout<<" "<<endl;
     //
     #pragma endregion
@@ -383,17 +392,17 @@ void TESIt_MC_particelle(){
     //
     //metto i parametri giusti, FISSATI; è libera solo la normalizzazione (SetParameter, non Fixparameter)
     TF1* funz_fit_Pt_particelle= BGBlastWave("fit spettro Pt particelle", 1.22989e+00, 7553.90e-01, 1.44581e-01 ,  2.02720e+00,   3.20523e+6  );
-    funz_fit_Pt_particelle->FixParameter(0, 1.99989e+00 );
+    funz_fit_Pt_particelle->FixParameter(0, 2.02989e+00);
     funz_fit_Pt_particelle->FixParameter(1,  7.55390e-01 );
-     funz_fit_Pt_particelle->FixParameter(2,  1.94581e-01);
-    funz_fit_Pt_particelle->FixParameter(3,  2.02720e+00);
+     funz_fit_Pt_particelle->FixParameter(2,   1.64581e-01 );
+    funz_fit_Pt_particelle->FixParameter(3,  2.12720e+00);
     funz_fit_Pt_particelle->SetParameter(4,   3.20523e+6 );
     //
     //ANTIPARTICELLE
     TF1* funz_fit_Pt_antiparticelle= BGBlastWave("fit spettro Pt antiparticelle", 1.02989e+00, 7.55390e-01, 1.44581e-01 ,  2.02720e+00,  3.20523e+6 );
-    funz_fit_Pt_antiparticelle->FixParameter(0, 2.21989e+00 );
+    funz_fit_Pt_antiparticelle->FixParameter(0, 2.02989e+00 );
     funz_fit_Pt_antiparticelle->FixParameter(1,  7.55390e-01 );
-     funz_fit_Pt_antiparticelle->FixParameter(2,  1.94581e-01);
+     funz_fit_Pt_antiparticelle->FixParameter(2,  1.44581e-01);
     funz_fit_Pt_antiparticelle->FixParameter(3,  2.02720e+00);
     funz_fit_Pt_antiparticelle->SetParameter(4,   3.20523e+6 );
 
@@ -419,7 +428,7 @@ void TESIt_MC_particelle(){
 
     TCanvas* c_spettri_part_antipart= new TCanvas("c_spettri_part_antipart", "Spettro Pt completo particelle e antiparticelle", 800, 600);
     c_spettri_part_antipart->cd();
-    auto frame= c_spettri_part_antipart->DrawFrame(0, 0, 5, 0.5, "Corrected P_{T} spectrum; P_{T} (GeV); #frac{dN}{dP_{T} N_{ev}} (GeV^{-1})");
+    auto frame= c_spettri_part_antipart->DrawFrame(0, 0, 5, 0.5, "Corrected P_{T} spectrum; P_{T} (GeV/c); #frac{dN}{dP_{T} dy } #frac{1}{N_{ev}} (c/GeV)");
     //asse x
     frame->GetXaxis()->SetTitleSize(0.050);
     frame->GetXaxis()->SetTitleOffset(0.79);
@@ -460,20 +469,20 @@ void TESIt_MC_particelle(){
     cout<<"P value spettro Pt antiparticelle=n "<< funz_fit_Pt_antiparticelle->GetProb()<<endl;
 
     //
-    funz_fit_Pt_particelle->SetLineColor(3);
+    funz_fit_Pt_particelle->SetLineColor(kBlue);
      funz_fit_Pt_particelle->SetRange(0, 5);
     spettro_Pt_cov_2->Fit(funz_fit_Pt_particelle, "R");
-    spettro_Pt_cov_2->SetLineColor(3);
+    spettro_Pt_cov_2->SetLineColor(kBlue);
     spettro_Pt_cov_2->SetMarkerStyle(21);
-    spettro_Pt_cov_2->SetMarkerColor(3);
+    spettro_Pt_cov_2->SetMarkerColor(kBlue);
    spettro_Pt_cov_2->GetXaxis()->SetTitle("P_{T} (GeV)");
-     spettro_Pt_cov_2->GetYaxis()->SetTitle("#frac{dN}{dP_{T} N_{ev}} (GeV^{-1})");
+     spettro_Pt_cov_2->GetYaxis()->SetTitle("#frac{dN}{dP_{T} dy} #frac{1}{N_{eventi}} (GeV^{-1})");
     spettro_Pt_cov_2->Draw("P SAME");
     
     cout<<"P value spettro Pt particelle= "<<funz_fit_Pt_particelle->GetProb()<<endl;
      TLegend* l_spettro_Pt= new TLegend(0.65,0.7,0.98,0.98);
-    l_spettro_Pt->AddEntry(spettro_Pt_cov_2, "Corrected Pt spectrum of #Xi^{-}");
-    l_spettro_Pt->AddEntry(spettro_Pt_antiparticelle_2, "Corrected Pt spectrum of #Xi^{+}");
+    l_spettro_Pt->AddEntry(spettro_Pt_cov_2, "Corrected P_{T} spectrum of #Xi^{-}");
+    l_spettro_Pt->AddEntry(spettro_Pt_antiparticelle_2, "Corrected P_{T} spectrum of #bar{#Xi}^{+}");
     l_spettro_Pt->SetTextSize(0.05);
     l_spettro_Pt->SetLineWidth(0);
     l_spettro_Pt->Draw();
@@ -545,9 +554,9 @@ void TESIt_MC_particelle(){
      TGraphErrors* nuovi_Pt_antiparticelle= new TGraphErrors(n, x_part_nuove.data(), y_antipart_nuove.data(), err_Pt_x.data(), nullptr );
      nuovi_Pt_particelle->SetMarkerStyle(21);
      nuovi_Pt_antiparticelle->SetMarkerStyle(21);
-     nuovi_Pt_particelle->SetMarkerColor(3);
+     nuovi_Pt_particelle->SetMarkerColor(kBlue);
      nuovi_Pt_antiparticelle->SetMarkerColor(2);
-     nuovi_Pt_particelle->SetLineColor(3);
+     nuovi_Pt_particelle->SetLineColor(kBlue);
      nuovi_Pt_antiparticelle->SetLineColor(2);
     
      nuovi_Pt_particelle->Draw(" P SAME");
@@ -559,6 +568,7 @@ void TESIt_MC_particelle(){
     #pragma endregion
 
     #pragma region  //PARAGONE DELLE MOLTEPLICITA' E DENSITA' DI RAPIDITA'
+    //faremo 2 grafici: uno con i punti dell'articolo, uno col il solo punto del prof
     double sum_punti_miei= integral*0.5+ num_antipart+ sum_part_nuove*dx+sum_antipart_nuove*dx;
     double err_sum_punti_miei_squared=pow(err_integral, 2)+ pow(err_num_antipart, 2);
     double err_sum_punti_miei= pow(err_sum_punti_miei_squared, 0.5);
@@ -575,8 +585,7 @@ void TESIt_MC_particelle(){
         11.92,
         14.47,
         18.07,
-        21.919,
-        300 //valore del PROF
+        21.919
         };
     //
     
@@ -590,8 +599,7 @@ void TESIt_MC_particelle(){
         0,
         0,
         0,
-        0,
-        0 //valore del prof
+        0
 
         };
     //
@@ -620,8 +628,8 @@ void TESIt_MC_particelle(){
         0.055859,
         0.070104,
         0.089236,
-        0.1136,
-        sum_punti_miei //valore del prof
+        0.1136
+        
         };
     //
     vector<double> dN_dy_l={0.000810678131921665,
@@ -634,9 +642,7 @@ void TESIt_MC_particelle(){
         0.00528252669982841,
         0.00644324377798171,
         0.00792245191988566,
-        0.0104217117120941,
-
-        err_sum_punti_miei //valore prof
+        0.0104217117120941
 
 
         };
@@ -666,30 +672,42 @@ void TESIt_MC_particelle(){
 
     //
     TGraphAsymmErrors*  mult= new TGraphAsymmErrors(molteplicity.size(), molteplicity.data(), dN_dy.data(), molteplicity_l.data(), molteplicity_h.data(), dN_dy_l.data(), dN_dy_h.data());
-   
+    //
+    TGraphAsymmErrors* mult_2= new TGraphAsymmErrors();
+    mult_2->AddPointError(300, sum_punti_miei, 0, 0, err_sum_punti_miei/2, err_sum_punti_miei/2  );
+    //
+    TMultiGraph* graf_finale= new TMultiGraph();
+    graf_finale->Add(mult);
+    graf_finale->Add(mult_2);
     TCanvas* c_molt= new TCanvas("molt", "molteplicità vs densità in rapidità", 800, 600);
     
     c_molt->cd();
     c_molt->SetLogx();
     c_molt->SetLogy();
     //asse x
-    mult->GetXaxis()->SetTitle("molteplicita'");
-    mult->GetXaxis()->SetTitleSize(0.059);
-    mult->GetXaxis()->SetTitleOffset(0.500);
+    graf_finale->GetXaxis()->SetTitle("molteplicita'");
+    graf_finale->GetXaxis()->SetTitleSize(0.059);
+    graf_finale->GetXaxis()->SetTitleOffset(0.500);
     //asse y
-    mult->GetYaxis()->SetTitle("#frac{dN}{dy} (y<|0.5|)");
-    mult->GetYaxis()->SetTitleSize(0.059);
-    mult->GetYaxis()->SetTitleOffset(0.50);
+    graf_finale->GetYaxis()->SetTitle("#frac{dN}{dy} (y<|0.5|)");
+    graf_finale->GetYaxis()->SetTitleSize(0.059);
+    graf_finale->GetYaxis()->SetTitleOffset(0.70);
     //generale
-    mult->SetTitle("valori di densita' di particelle in rapidita' vs molteplicita'");   
+    graf_finale->SetTitle("valori di densita' di particelle in rapidita' vs molteplicita'");   
 
 
     //
-    mult->Fit(fit_molt, "R");
+    graf_finale->Fit(fit_molt, "R");
     mult->SetMarkerStyle(20);
-    mult->Draw("AP.");
+    mult->SetMarkerColor(kBlue);
+    mult->SetLineColor(kBlue);
+    mult_2->SetMarkerStyle(21);
+    mult_2->SetMarkerColor(kBrown);
+    mult_2->SetLineColor(kBrown);
+    graf_finale->Draw("AP.");
     TLegend* l_mult= new TLegend(0.1,0.7,0.48,0.9);
-    l_mult->AddEntry(mult, "#frac{dN}{dy} (errore sistematico+casuale)", "PL");
+    l_mult->AddEntry(mult, "#frac{dN}{dy} (errore sistematico+casuale) pp", "PL");
+     l_mult->AddEntry(mult_2, "#frac{dN}{dy} (errore casuale) XeXe", "PL");
     l_mult->AddEntry(fit_molt, " fit ax+b", "PL");
     l_mult->SetTextSize(0.05);
     l_mult->SetLineWidth(0);
