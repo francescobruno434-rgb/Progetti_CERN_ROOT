@@ -1,4 +1,3 @@
-"Time differences (ps)"	"Counts per bin"
 -380000	34
 -379810	43
 -379620	39

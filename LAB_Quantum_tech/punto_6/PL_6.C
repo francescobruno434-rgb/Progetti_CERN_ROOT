@@ -5,6 +5,7 @@
 #include <fstream>
 #include "TH1D.h"
 #include "TF1.h"
+#include "TGraphErrors.h"
 
 using namespace std;
 
@@ -61,7 +62,7 @@ void PL_6(){
 
     //nuovo istogramma (noramlizzato)
     TH1D* conteggi_normalizzati= new TH1D("conteggi_normalizzati", "conteggi normalizzati",4000, -380000, 379810);
-    conteggi_normalizzati->SetMarkerStyle(7);
+    //conteggi_normalizzati->SetMarkerStyle(7);
     for(int i=1; i<num_bin; i++){
         if( (i<findbin(-155000) or i>findbin(-140000) ) and ( i<findbin(-52000) or i>findbin(-40000) ) ){
             double nuovo_count= conteggi_non_normalizzati->GetBinContent(i)/(R1*R2*T*w);
@@ -75,15 +76,15 @@ void PL_6(){
     //DISEGNINO FINALE 2 
 
     TCanvas* c2= new TCanvas("c2", "conteggi normalizzati", 800, 600);
-    conteggi_normalizzati->Draw("p");
+    conteggi_normalizzati->Draw("BE");
     conteggi_normalizzati->SetTitle("normalised counts");
     conteggi_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_normalizzati->SetStats(0);
 
     //ora CORREZIONE PER IL RUMORE: IL SEGNALE è TOTALE-FONDO; CON QUESTO TROVO RHO1 E RHO2 E LE MOLTIPLICO
-    double R1_dark= 6290; //da excell
-    double R2_dark= 7409; //da excell
+    double R1_dark= 3469; //da excell
+    double R2_dark= 3429; //da excell
 
     double S1=R1-R1_dark;
     double S2=R2-R2_dark;
