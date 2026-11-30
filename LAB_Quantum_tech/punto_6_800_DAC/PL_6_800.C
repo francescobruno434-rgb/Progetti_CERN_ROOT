@@ -59,6 +59,7 @@ void PL_6_800(){
      conteggi_non_normalizzati->SetStats(0);
      c1->Update();
     punto_6.close();
+    c1->Print("conteggi non normalizzati.png", "png");
 
 
 
@@ -93,7 +94,7 @@ void PL_6_800(){
     conteggi_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_normalizzati->SetStats(0);
-
+     c2->Print("conteggi normalizzati.png", "png");
 
 
       //ora CORREZIONE PER IL RUMORE: IL SEGNALE è TOTALE-FONDO; CON QUESTO TROVO RHO1 E RHO2 E LE MOLTIPLICO
@@ -144,6 +145,7 @@ void PL_6_800(){
     fit_g2->SetNpx(10000);
     conteggi_corretti->Fit("fit_g2", "R");
     cout<<"pvalue= " <<fit_g2->GetProb()<<endl;
+    c3->Print("conteggi corretti.png", "png");
 
 
 
