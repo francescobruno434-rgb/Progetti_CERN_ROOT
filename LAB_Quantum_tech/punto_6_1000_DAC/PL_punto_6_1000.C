@@ -42,9 +42,10 @@ void PL_punto_6_1000(){
     int num_bin=1;
     //
     while(punto_6>> time_delay>>counts_per_bin){
-            conteggi_non_normalizzati->AddBinContent(num_bin, counts_per_bin);
-            
-            num_bin+=1;
+        //cout<<time_delay<<" "<<counts_per_bin<<endl;
+        conteggi_non_normalizzati->AddBinContent(num_bin, counts_per_bin);
+        
+        num_bin+=1;
     }
 
 
