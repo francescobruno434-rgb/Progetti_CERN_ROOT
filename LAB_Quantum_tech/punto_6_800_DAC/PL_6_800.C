@@ -8,6 +8,7 @@
 using namespace std;
 
 //bin wwidth: 190 picosecondi
+//SE FAI REBIN MODIFICA ANCHE W E RIGA 76
 
 void PL_6_800(){
 
@@ -51,7 +52,7 @@ void PL_6_800(){
 
      //DISEGNINO FINALE 
     TCanvas* c1= new TCanvas("c1", "conteggi non normalizzati", 800, 600);
-    conteggi_non_normalizzati->Rebin(10);
+    conteggi_non_normalizzati->Rebin(19);
     conteggi_non_normalizzati->Draw("pE");
     conteggi_non_normalizzati->SetTitle("non-normalised counts");
     conteggi_non_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
@@ -66,14 +67,14 @@ void PL_6_800(){
    //NORMALIZZAZIONE: RIPENDIAMO L'ISTOGRAMMA NORMALIZZATO  e tanto che ci sono elimino quei due orribili picchi laterali lol
     double R1=17095; //conteggi al secondo
     double R2=17586;
-    double w= 190e-11; //190 picosecondi, moltiplicato 10 per il rebin
+    double w= 3610e-12; //190 picosecondi, moltiplicato 15 per il rebin
     double T= 600; //600 secondi di tempo di acquisizone
 
     int n_punti_nuovi=0;
     TGraphErrors* conteggi_normalizzati= new TGraphErrors();
      conteggi_normalizzati->SetMarkerStyle(7);
      int num_bin_balzati=0;
-    for(int i=0; i<(num_bin-1)/10; i++){
+    for(int i=0; i<(num_bin-1)/19; i++){
         double x_i= conteggi_non_normalizzati->GetBinLowEdge(i+1);
         double y_i= conteggi_non_normalizzati->GetBinContent(i+1);
         if ((x_i<-155000 or x_i>-140000 ) and ( x_i<-52000 or x_i>-40000 )){
