@@ -126,7 +126,7 @@ void PL_6_2(){
     //DISEGNINO FINALE 3
 
     TCanvas* c3= new TCanvas("c3", "conteggi corretti", 800, 600);
-    conteggi_corretti->Draw("APX");
+    conteggi_corretti->Draw("AP");
     conteggi_corretti->SetTitle("background-corrected g^{(2)}(#tau)");
     conteggi_corretti->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_corretti->GetYaxis()->SetTitle("counts");
@@ -136,17 +136,25 @@ void PL_6_2(){
 
 
     //OPERAZIOONE DI FIT
-    TF1* fit_g2= new TF1("fit_g2", "[2]-exp(-[0]*abs(x-[1]))", -380000, 379810);
-    fit_g2->SetParameter(0, 5e-4); //profondità picco
-    fit_g2->SetParameter(1, -71000);
-     fit_g2->SetParameter(2, 1.5);
-    fit_g2->SetNpx(10000);
+    TF1* fit_g2= new TF1("fit_g2", "1-[0]*exp(-[1]*abs(x-[2]))+[3]*exp(-[4]*abs(x-[2]))", -380000, 379810);
+    fit_g2->SetParameter(1, 1e-3); //profondità picco
+    fit_g2->SetParameter(2, -71000);
+    fit_g2->SetParameter(0, 0.9);
+    fit_g2->SetParameter(3, 0.2);
+    fit_g2->SetParameter(4, 1e-5);
+    fit_g2->SetParName(0, "g2(0)");
+    fit_g2->SetParName(1, "lambda1");
+    fit_g2->SetParName(4, "lambda2");
+
+    fit_g2->SetNpx(1000000);
     conteggi_corretti->Fit("fit_g2", "R");
     cout<<"pvalue= " <<fit_g2->GetProb()<<endl;
 
-
-
-
+    /*
+    TF1* fit_g3= new TF1("fit_g3", "1-0.9*exp(-8*abs(x-(-71000)))+0.2*exp(-0.1*abs(x-(-71000)))", -380000, 379810);
+    fit_g3->SetNpx(10000000);
+    fit_g3->Draw();
+    */
 
 
 
