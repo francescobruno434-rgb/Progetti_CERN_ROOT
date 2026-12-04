@@ -138,12 +138,17 @@ void PL_punto_6_1000(){
 
 
     //OPERAZIOONE DI FIT
-    TF1* fit_g2= new TF1("fit_g2", "[0]-exp(-[1]*abs(x-[2]))", -180000, 80000);
-    fit_g2->SetParameter(1, 5e-3); //profondità picco
+    TF1* fit_g2= new TF1("fit_g2", "1-[0]*exp(-[1]*abs(x-[2]))+[3]*exp(-[4]*abs(x-[2]))",-380000, 379810);
+    fit_g2->SetParameter(1, 1e-3); //profondità picco
     fit_g2->SetParameter(2, -71000);
-     fit_g2->SetParameter(0, 1.6);
-    //fit_g2->SetParLimits(0, 0, 1.9);
-    fit_g2->SetNpx(100000);
+    fit_g2->SetParameter(0, 0.9);
+    fit_g2->SetParameter(3, 0.2);
+    fit_g2->SetParameter(4, 1e-6);
+    fit_g2->SetParName(0, "g2(0)");
+    fit_g2->SetParName(1, "lambda1");
+    fit_g2->SetParName(4, "lambda2");
+
+    fit_g2->SetNpx(10000000);
     conteggi_corretti->Fit("fit_g2", "R");
     cout<<"pvalue= " <<fit_g2->GetProb()<<endl;
     c3->Print("conteggi corretti.png", "png");
