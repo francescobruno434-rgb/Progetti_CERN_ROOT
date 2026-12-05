@@ -54,7 +54,7 @@ void PL_punto_6_1000(){
     TCanvas* c1= new TCanvas("c1", "conteggi non normalizzati", 800, 600);
     conteggi_non_normalizzati->Rebin(19);
     conteggi_non_normalizzati->Draw("pE");
-    conteggi_non_normalizzati->SetTitle("non-normalised counts");
+    conteggi_non_normalizzati->SetTitle("non-normalised counts for point A (1000 DAC)");
     conteggi_non_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_non_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_non_normalizzati->SetStats(0);
@@ -91,7 +91,7 @@ void PL_punto_6_1000(){
 
     TCanvas* c2= new TCanvas("c2", "conteggi normalizzati", 800, 600);
     conteggi_normalizzati->Draw("AP");
-    conteggi_normalizzati->SetTitle("normalised counts");
+    conteggi_normalizzati->SetTitle("normalised counts for point A (1000 DAC)");
     conteggi_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_normalizzati->SetStats(0);
@@ -129,7 +129,7 @@ void PL_punto_6_1000(){
 
     TCanvas* c3= new TCanvas("c3", "conteggi corretti", 800, 600);
     conteggi_corretti->Draw("APX");
-    conteggi_corretti->SetTitle("background-corrected g^{(2)}(#tau)");
+    conteggi_corretti->SetTitle("background-corrected g^{(2)}(#tau) for point A (1000 DAC)");
     conteggi_corretti->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_corretti->GetYaxis()->SetTitle("counts");
     //conteggi_corretti->GetYaxis()->SetRangeUser(0, 1.8);

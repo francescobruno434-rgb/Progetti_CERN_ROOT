@@ -53,7 +53,7 @@ void PL_6_2(){
     TCanvas* c1= new TCanvas("c1", "conteggi non normalizzati", 800, 600);
     conteggi_non_normalizzati->Rebin(10);
     conteggi_non_normalizzati->Draw("pE");
-    conteggi_non_normalizzati->SetTitle("non-normalised counts");
+    conteggi_non_normalizzati->SetTitle("non-normalised counts for point A (600 DAC) ");
     conteggi_non_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_non_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_non_normalizzati->SetStats(0);
@@ -89,7 +89,7 @@ void PL_6_2(){
 
     TCanvas* c2= new TCanvas("c2", "conteggi normalizzati", 800, 600);
     conteggi_normalizzati->Draw("AP");
-    conteggi_normalizzati->SetTitle("normalised counts");
+    conteggi_normalizzati->SetTitle("normalised counts for point A (600 DAC)");
     conteggi_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_normalizzati->SetStats(0);
@@ -111,6 +111,8 @@ void PL_6_2(){
     int valori_minori_di_0=0;
     TGraphErrors* conteggi_corretti= new TGraphErrors();
      conteggi_corretti->SetMarkerStyle(7);
+     double min_value= 1000000; //mi serve per trovare il valore più piccolo
+     double min_value_error=0;
     for(int i=0; i<n_punti_nuovi; i++){
         double x_i= conteggi_normalizzati->GetPointX(i);
         double  y_i= conteggi_normalizzati->GetPointY(i);
@@ -121,19 +123,20 @@ void PL_6_2(){
         double err_new_y= err_rel_num*new_y;
         conteggi_corretti->SetPointError(i, 0, err_new_y);
         if (new_y<0) valori_minori_di_0+=1;
+        if (new_y<min_value) min_value= new_y, min_value_error= err_new_y;
     }
 
     //DISEGNINO FINALE 3
 
     TCanvas* c3= new TCanvas("c3", "conteggi corretti", 800, 600);
-    conteggi_corretti->Draw("AP");
-    conteggi_corretti->SetTitle("background-corrected g^{(2)}(#tau)");
+    conteggi_corretti->Draw("APX");
+    conteggi_corretti->SetTitle("background-corrected g^{(2)}(#tau) for point A (600 DAC)");
     conteggi_corretti->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_corretti->GetYaxis()->SetTitle("counts");
     conteggi_corretti->GetYaxis()->SetRangeUser(0, 1.8);
      conteggi_corretti->SetStats(0);
      cout<<"IL NUMERO DI VALORI MINORI DI 0 E' "<<valori_minori_di_0<<endl;
-
+    cout<<"IL VALORE MINIMO TROVATO SPERIMENTALMENTE E' "<< min_value<< " #pm "<< min_value_error<<endl;
 
     //OPERAZIOONE DI FIT
     TF1* fit_g2= new TF1("fit_g2", "1-[0]*exp(-[1]*abs(x-[2]))+[3]*exp(-[4]*abs(x-[2]))", -380000, 379810);

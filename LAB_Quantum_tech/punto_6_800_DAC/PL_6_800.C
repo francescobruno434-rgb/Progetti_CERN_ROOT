@@ -54,7 +54,7 @@ void PL_6_800(){
     TCanvas* c1= new TCanvas("c1", "conteggi non normalizzati", 800, 600);
     conteggi_non_normalizzati->Rebin(n_rebin);
     conteggi_non_normalizzati->Draw("pE");
-    conteggi_non_normalizzati->SetTitle("non-normalised counts");
+    conteggi_non_normalizzati->SetTitle("non-normalised counts for point A (800 DAC)");
     conteggi_non_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_non_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_non_normalizzati->SetStats(0);
@@ -91,7 +91,7 @@ void PL_6_800(){
 
     TCanvas* c2= new TCanvas("c2", "conteggi normalizzati", 800, 600);
     conteggi_normalizzati->Draw("AP");
-    conteggi_normalizzati->SetTitle("normalised counts");
+    conteggi_normalizzati->SetTitle("normalised counts for point A (800 DAC)");
     conteggi_normalizzati->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_normalizzati->GetYaxis()->SetTitle("counts");
      conteggi_normalizzati->SetStats(0);
@@ -134,7 +134,7 @@ void PL_6_800(){
 
     TCanvas* c3= new TCanvas("c3", "conteggi corretti", 800, 600);
     conteggi_corretti->Draw("APX");
-    conteggi_corretti->SetTitle("background-corrected g^{(2)}(#tau)");
+    conteggi_corretti->SetTitle("background-corrected g^{(2)}(#tau) for point A (800 DAC)");
     conteggi_corretti->GetXaxis()->SetTitle("Delay (ps)");
     conteggi_corretti->GetYaxis()->SetTitle("counts");
     //conteggi_corretti->GetYaxis()->SetRangeUser(0, 1.8);
@@ -145,15 +145,17 @@ void PL_6_800(){
     //OPERAZIOONE DI FIT
     TF1* fit_g2= new TF1("fit_g2", "1-[0]*exp(-[1]*abs(x-[2]))+[3]*exp(-[4]*abs(x-[2]))", -380000, 379810);
     fit_g2->SetParameter(1, 1e-2); //profondità picco
+    // fit_g2->SetParLimits(1, 0, 100e-6);
     fit_g2->SetParameter(2, -71000);
+    //fit_g2->SetParLimits(2, -72000, 0);
     fit_g2->SetParameter(0, 0.9);
-    fit_g2->SetParameter(3, 3.2);
-    fit_g2->SetParameter(4, 1e-5);
+    fit_g2->SetParameter(3, 0.9);
+    fit_g2->SetParameter(4, 5e-5);
     fit_g2->SetParName(0, "g2(0)");
     fit_g2->SetParName(1, "lambda1");
     fit_g2->SetParName(4, "lambda2");
 
-    fit_g2->SetNpx(1000000);
+    fit_g2->SetNpx(10000000);
     conteggi_corretti->Fit("fit_g2", "R");
     cout<<"pvalue= " <<fit_g2->GetProb()<<endl;
     c3->Print("conteggi corretti.png", "png");
